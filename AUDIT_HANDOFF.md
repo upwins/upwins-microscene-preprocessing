@@ -11,6 +11,57 @@ land with phase 8.
 
 ---
 
+## Status at a glance
+
+Status verified against `claude/cleanup-plan-upwins-09gjl2` @ `aa74bb6`, the head
+of the eight implementation commits. Severity follows the cleanup plan's own
+convention: **Blocking** = the repo could not be handed over as-is ·
+**Correctness** · **Hygiene** = packaging, docs, cruft.
+
+> Legend — ✅ **Resolved** · 🟡 **Partial** (implemented as far as it goes, with a
+> piece deliberately left standing) · ⛔ **Deferred** (a live owner decision) ·
+> 🔲 **Open** (a defect still standing).
+
+| # | Finding (short) | Severity | Status | Phase |
+|---|---|---|---|---|
+| A1 | No configuration file | Blocking | ✅ **Resolved** — `config.yaml`; all banners gone | 3 |
+| A2 | Dead Windows paths at the top of notebook 3 | Blocking | ✅ **Resolved** — cell deleted | 3 |
+| A3 | Notebook 3's WIP metrics section does not run | Blocking | ✅ **Resolved** — deleted (decision 4) | 5 |
+| A4 | Notebook 2 raises `NameError` on a clean run | Blocking | ✅ **Resolved** | 5 |
+| A5 | Two copies of notebook 1 | Blocking | ✅ **Resolved** — duplicate dropped, values kept (D8) | 3 |
+| A6 | No client-facing documentation | Blocking | ✅ **Resolved** — README, `docs/`, narration | 6 |
+| A7 | No devcontainer, and `.gitignore` prevents one | Blocking | ✅ **Resolved** | 0 |
+| B1 | `find_files()` writes to globals, not `self` | Correctness | ✅ **Resolved** | 4 |
+| B2 | Hardcoded list indices into the file search | Correctness | ✅ **Resolved** — config keys + printed candidates (D2) | 4 |
+| B3 | Data-loss bug in the ROI viewer (`loadROIs`) | Correctness | ✅ **Resolved** — companion's fixed copy imported (D1) | 1 |
+| B4 | Reflectance conversion — three open questions | Correctness | 🟡 **Partial by decision** — vectorized bit-identically; the per-band-dark/per-column-white mismatch, the unguarded ~0 denominator and the absence of clipping all **stand by decision 2**, flagged in `reflectance.py`. D6 adds a report that changes no value. | 4 |
+| B5 | Crop / white-reference geometry assumed, never checked | Correctness | 🟡 **Partial by design** — the three config-checkable bounds now raise; **the full-width panel span is not asserted** (not derivable from config, per D5) and is documented instead. | 5 |
+| B6 | Viewer cell inspects the wrong array | Correctness | ✅ **Resolved** | 5 |
+| B7 | `_ref` filename convention disagrees with itself | Correctness | ✅ **Resolved** — `.img` + config pair (decision 3, D4) | 5 |
+| B8 | Notebook 3 cells 28/30 ~90 % duplicated | Correctness | ✅ **Resolved** — one routine, both paths preserved | 4 |
+| B9 | Plot loop draws the wrong mean | Correctness | ✅ **Resolved** (D3) | 5 |
+| B10 | `im.List`/`dataList` computed twice, used once | Correctness | ✅ **Resolved** | 4 |
+| C1 | `requirements.txt` unpinned; 8 unused entries | Hygiene | ✅ **Resolved** — pinned (D7) | 0 |
+| C2 | No `pyproject.toml`, no `src/` layout | Hygiene | ✅ **Resolved** | 0, 2 |
+| C3 | `hsiViewer` a stale fork; three unused modules | Hygiene | 🟡 **Partial** — the fork is **resynced** (first half ✅). The three unused modules **stay**: `src/hsiViewer/` is a verbatim vendored sync (decision 6c.1), so pruning here would fork it from its source of truth. This is the companion's still-open **C4** and belongs there. | 1, 7 |
+| C4 | Notebook filenames (spaces, typos, ` copy`) | Hygiene | ✅ **Resolved** | 1 |
+| C5 | ~9 MB of committed outputs and pasted screenshots | Hygiene | 🟡 **Partial by choice** — every cell output stripped and notebook 1's four screenshot-only cells replaced with prose (~7.7 MB gone). Notebook 2's **1.27 MB of instructional screenshots are kept**: they show which control to click, so they are instructions, not narration filler. | 6, 7 |
+| C6 | Copy-pasted import block in all three notebooks | Hygiene | ✅ **Resolved** | 7 |
+| C7 | `LICENSE` copyright line differs from both companions | Hygiene | ⛔ **Deferred** — flagged, not harmonized, no replacement invented (decision 6b). **The one open owner item** — section 5. | 0 |
+| C8 | `.gitignore` ignores `.devcontainer/` | Hygiene | ✅ **Resolved** | 0 |
+| C9 | Typos throughout the client-facing prose | Hygiene | ✅ **Resolved** | 6 |
+| C10 | Mixed kernel metadata | Hygiene | ✅ **Resolved** — though **it was not a defect in the kept files**; see the detail table | 7 |
+| C11 | Notebook 1's headings jump Part 3 → Part 6 | Hygiene | ✅ **Resolved** — Part 0 through Part 4 | 6 |
+
+**Tally** (28 findings): ✅ Resolved 23 · 🟡 Partial 4 (B4 and B5 by explicit
+decision, C3 deferred to the companion, C5 by choice) · ⛔ Deferred 1 (**C7** — the
+`LICENSE` line) · 🔲 Open 0. Every blocking item is closed, and every correctness
+item is either fixed or standing by a decision recorded in the plan rather than by
+oversight. The whole of section D — all eight approved output-changing rows — is
+implemented; see section 3.
+
+---
+
 ## 1. Import fidelity (phase 1)
 
 Everything below was copied **byte-for-byte**; nothing was edited in this phase.
@@ -128,49 +179,51 @@ Eight commits, one per phase of the cleanup plan:
 | `bb513b0` | 6 Narration + docs | A6, C5 (first half), C9, C11 |
 | `e6915eb` | 7 Hygiene | C3 (second half), C5 (second half), C6, C10 |
 
-### Coverage of all 28 findings
+### Coverage of all 28 findings — detail
 
-Every finding in the plan's section 3 is accounted for. Two landed differently
-from the plan's description, and both are called out below rather than left to
-be noticed.
+The per-finding record behind the Status-at-a-glance table above; same statuses,
+same legend (✅ Resolved · 🟡 Partial · ⛔ Deferred · 🔲 Open). Two findings landed
+differently from the plan's own description, and both are called out here rather
+than left to be noticed.
 
-| # | Finding | Outcome |
+| # | Finding | Status and outcome |
 |---|---|---|
-| A1 | No configuration file | **Closed.** `config.yaml` holds every path, crop bound, white-reference bound, stretch and RGB band target. All the `<<<=== You need to modify these ===>>>` banners are gone. **Deviation:** the plan's A1 text says *five* red-HTML cells; there are **four** (the plan's own anchor table lists 2, 7, 10, 13, and that is what was found and removed). |
-| A2 | Dead Windows paths in nb 3 | **Closed.** The `C:/spectral_data` cell is deleted; the live-paths cell no longer carries a commented-out copy of itself. |
-| A3 | nb 3's WIP metrics section does not run | **Closed** by deletion (decision 4). See section 4 for what those cells were reaching for. |
-| A4 | nb 2 `NameError` on a clean run | **Closed.** The RGB figure titles from `fname_img`. |
-| A5 | Two copies of notebook 1 | **Closed.** The duplicate is not carried over; its five tuning values are preserved verbatim in `config.yaml` (D8). |
-| A6 | No client-facing documentation | **Closed.** README, `docs/data.md`, `docs/recording_runbook.md`, and narration above every code cell. |
-| A7 | No devcontainer, `.gitignore` blocks one | **Closed.** `.devcontainer/` ships and `.gitignore` says in a comment why it is not ignored. |
-| B1 | `find_files()` writes to globals | **Closed** in `file_search.py`; a second instance no longer extends the first's lists, and `find_files()` is idempotent. |
-| B2 | Hardcoded list indices into the file search | **Closed** by `file_search.select` (D2). |
-| B3 | `loadROIs` data-loss bug | **Closed** by importing the companion's `hsiViewer` (D1); verified at line 523. |
-| B4 | Reflectance conversion | **Vectorized only** (decision 2, section 6d). Bit-identical; the three sub-questions are flagged in `reflectance.py`'s docstring, not fixed. |
-| B5 | Crop/white-reference geometry unchecked | **Closed** by `reflectance.check_geometry` (D5), minus the full-width span, which is not derivable from config -- see section 4. |
-| B6 | Viewer cell inspects the wrong array | **Closed.** It opens `imArr_cropped`. |
-| B7 | `_ref` filename convention | **Closed.** `<name>_ref.img` + `.hdr` (decision 3, D4). |
-| B8 | nb 3 cells 28/30 ~90% duplicated | **Closed** by `roi_stats.mahalanobis_distances`; both paths preserved exactly. |
-| B9 | Plot loop draws the wrong mean | **Closed** (D3). |
-| B10 | `im.List`/`dataList` computed twice, used once | **Closed.** Gone from nb 2 entirely; built in nb 3 in the one cell that uses it. |
-| C1 | requirements unpinned, 8 unused entries | **Closed** (D7). |
-| C2 | No `pyproject.toml`, no `src/` layout | **Closed.** |
-| C3 | `hsiViewer` a stale fork; three unused modules | **Closed both halves.** The fork is resynced; the three unused modules stay, deliberately -- see section 4. |
-| C4 | Notebook filenames | **Closed.** `NN_verb_noun.ipynb`. |
-| C5 | ~9 MB of committed outputs and screenshots | **Closed.** All outputs stripped; nb 1's four screenshot-only markdown cells replaced with prose. Notebook 02's two instructional screenshots are kept, deliberately -- see section 4. |
-| C6 | Copy-pasted import block | **Closed.** One trimmed block per notebook. |
-| C7 | `LICENSE` copyright line | **Flagged, not changed** (decision 6b). Still the only open owner item -- section 5. |
-| C8 | `.gitignore` | **Closed.** |
-| C9 | Typos in client-facing prose | **Closed** for everything that survived the rewrite; see section 4 for the full list. |
-| C10 | Mixed kernel metadata | **Closed, but it was not a defect in the kept files.** The plan cites 3.12.9 / 3.11.4 / 3.11.9; all three *kept* notebooks already carried an identical kernelspec at Python 3.12.9. The mixed versions were in files this repo does not carry (`in_development_code/`, the `from_*/` folders). Phase 7 set the kernelspec explicitly anyway, so it stays consistent. |
-| C11 | nb 1 headings jump Part 3 -> Part 6 | **Closed.** The headings run Part 0 through Part 4. |
+| A1 | No configuration file | ✅ **Resolved.** `config.yaml` holds every path, crop bound, white-reference bound, stretch and RGB band target. All the `<<<=== You need to modify these ===>>>` banners are gone. **Deviation:** the plan's A1 text says *five* red-HTML cells; there are **four** (the plan's own anchor table lists 2, 7, 10, 13, and that is what was found and removed). |
+| A2 | Dead Windows paths in nb 3 | ✅ **Resolved.** The `C:/spectral_data` cell is deleted; the live-paths cell no longer carries a commented-out copy of itself. |
+| A3 | nb 3's WIP metrics section does not run | ✅ **Resolved** by deletion (decision 4). See section 4 for what those cells were reaching for. |
+| A4 | nb 2 `NameError` on a clean run | ✅ **Resolved.** The RGB figure titles from `fname_img`. |
+| A5 | Two copies of notebook 1 | ✅ **Resolved.** The duplicate is not carried over; its five tuning values are preserved verbatim in `config.yaml` (D8). |
+| A6 | No client-facing documentation | ✅ **Resolved.** README, `docs/data.md`, `docs/recording_runbook.md`, and narration above every code cell. |
+| A7 | No devcontainer, `.gitignore` blocks one | ✅ **Resolved.** `.devcontainer/` ships and `.gitignore` says in a comment why it is not ignored. |
+| B1 | `find_files()` writes to globals | ✅ **Resolved** in `file_search.py`; a second instance no longer extends the first's lists, and `find_files()` is idempotent. |
+| B2 | Hardcoded list indices into the file search | ✅ **Resolved** by `file_search.select` (D2). |
+| B3 | `loadROIs` data-loss bug | ✅ **Resolved** by importing the companion's `hsiViewer` (D1); verified at line 523. |
+| B4 | Reflectance conversion | 🟡 **Partial by decision.** Vectorized only (decision 2, section 6d) and bit-identical; the three sub-questions are flagged in `reflectance.py`'s docstring, not fixed. |
+| B5 | Crop/white-reference geometry unchecked | 🟡 **Partial by design.** `reflectance.check_geometry` covers the three config-checkable bounds (D5); the full-width span is not derivable from config -- see section 4. |
+| B6 | Viewer cell inspects the wrong array | ✅ **Resolved.** It opens `imArr_cropped`. |
+| B7 | `_ref` filename convention | ✅ **Resolved.** `<name>_ref.img` + `.hdr` (decision 3, D4). |
+| B8 | nb 3 cells 28/30 ~90% duplicated | ✅ **Resolved** by `roi_stats.mahalanobis_distances`; both paths preserved exactly. |
+| B9 | Plot loop draws the wrong mean | ✅ **Resolved** (D3). |
+| B10 | `im.List`/`dataList` computed twice, used once | ✅ **Resolved.** Gone from nb 2 entirely; built in nb 3 in the one cell that uses it. |
+| C1 | requirements unpinned, 8 unused entries | ✅ **Resolved** (D7). |
+| C2 | No `pyproject.toml`, no `src/` layout | ✅ **Resolved.** |
+| C3 | `hsiViewer` a stale fork; three unused modules | 🟡 **Partial.** The fork is resynced (✅); the three unused modules stay, deliberately, and the decision belongs in the companion -- see section 4. |
+| C4 | Notebook filenames | ✅ **Resolved.** `NN_verb_noun.ipynb`. |
+| C5 | ~9 MB of committed outputs and screenshots | 🟡 **Partial by choice.** All outputs stripped; nb 1's four screenshot-only markdown cells replaced with prose. Notebook 02's two instructional screenshots are kept, deliberately -- see section 4. |
+| C6 | Copy-pasted import block | ✅ **Resolved.** One trimmed block per notebook. |
+| C7 | `LICENSE` copyright line | ⛔ **Deferred.** Flagged, not changed (decision 6b). Still the only open owner item -- section 5. |
+| C8 | `.gitignore` | ✅ **Resolved.** |
+| C9 | Typos in client-facing prose | ✅ **Resolved** for everything that survived the rewrite; see section 4 for the full list. |
+| C10 | Mixed kernel metadata | ✅ **Resolved, but it was not a defect in the kept files.** The plan cites 3.12.9 / 3.11.4 / 3.11.9; all three *kept* notebooks already carried an identical kernelspec at Python 3.12.9. The mixed versions were in files this repo does not carry (`in_development_code/`, the `from_*/` folders). Phase 7 set the kernelspec explicitly anyway, so it stays consistent. |
+| C11 | nb 1 headings jump Part 3 -> Part 6 | ✅ **Resolved.** The headings run Part 0 through Part 4. |
 
 ---
 
 ## 3. The behaviour-change register (section D), as implemented
 
 All eight rows were approved before implementation started. Each was implemented
-to its stated resolution and nothing else.
+to its stated resolution and nothing else — **✅ Resolved, 8 of 8**, with no row
+partial, deferred or open.
 
 | # | Change | As implemented |
 |---|---|---|
