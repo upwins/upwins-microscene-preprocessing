@@ -1,0 +1,135 @@
+# Recording Runbook — Microscene Preprocessing Tutorial (Video 3)
+
+A high-level guide to follow **while recording**: a raw microscene collection →
+reflectance → labeled ROIs → a separability read on those ROIs. The detailed
+narration is already in the notebooks (the markdown cell above each code cell is
+your script); this runbook gives the running order, the beats to emphasize, and
+the gotchas.
+
+> **Scope.** This is **Video 3** of the series. **Video 1** is
+> `upwins-hsi-preprocessing` (airborne imagery, calibrated from in-scene tarps)
+> and **Video 2** is `upwins-veg-classifier` (training and prediction). This
+> video covers the benchtop microscene path — a white reference panel and a dark
+> frame instead of tarps and an empirical line — and it hands its outputs to the
+> same Video 2 repo.
+
+> **Interactive steps.** Notebooks 01 and 02 open the **hsiViewer** (a PyQt
+> window) — those are live, on-camera demonstrations, not run-all-cells steps.
+> Notebook 02's ROI drawing is the heart of this video. Have your mouse ready.
+
+---
+
+## 0. Before you hit record
+
+- [ ] `pip install -r requirements.txt && pip install -e .` in a clean env (or open the devcontainer). PyQt5 + pyqtgraph must work — you need a desktop/display session for the viewer.
+- [ ] Set `config.yaml` for your **real** collection (see *config.yaml in brief* below): `image_dir`, `dark_dir`, the crop bounds and the white-reference rows.
+- [ ] Confirm the data is reachable: a raw microscene cube with the white panel in frame, its `.png` quicklook, and the matching dark frame.
+- [ ] Have a **known-good crop** ready. Finding one on camera is slow; find it beforehand and narrate why it is right.
+- [ ] `jupyter lab` — with the editable install above, imports (`from upwins_microscene import ...` / `from hsiViewer import ...`) resolve whether you launch from the repo root or from `notebooks/`. Restart kernels so cell numbers are clean.
+
+### config.yaml in brief (worth narrating)
+
+All paths and parameters live in `config.yaml` — you edit this, never the
+notebook code. On camera, point out:
+
+- **`image_dir` / `dark_dir`.** The collection and the dark frame taken with the
+  lens cap on immediately before it. One dark frame per collection.
+- **Blank image keys.** `raw_image_hdr`, `dark_image_hdr` and `preview_png` left
+  blank mean "take the alphabetically first candidate and print them all". Set
+  them whenever a directory holds more than one cube — good moment to say why
+  that matters.
+- **`crop_rows` / `crop_cols` and `white_ref_rows`.** The crop indexes the raw
+  cube; the white-reference rows index the **cropped** image. Notebook 01 raises
+  naming the key if they do not fit.
+- **Notebook 02's and 03's keys are separate** (`roi_image` vs `analysis_image`)
+  so the two can point at different collections. Set them the same to analyze
+  the ROIs you just drew.
+- Paths are relative to the repo root and resolve whether you launch Jupyter from
+  the repo root or `notebooks/`.
+
+---
+
+## 1. Part 1 — Convert to reflectance  →  `notebooks/01_convert_to_reflectance.ipynb`
+
+| Section | Say / show |
+|---|---|
+| Find the files in the collection | A collection is a cube, a quicklook, and a dark frame in its own folder. Show the printed candidate list. |
+| **Choose the crop** | The single most important manual step: the white panel must be at the top (or bottom) and span the **full width** of the crop. Show the red box on the quicklook. |
+| Load the cubes, plot the raw means | The raw signal is counts, not reflectance — point at the illumination shape. |
+| Extract the white reference | Show the blue lines marking the panel, then the panel on its own. A shadow or a leaf over the panel biases the column beneath it. |
+| The focal-plane-array image | Vertical banding here is column-to-column sensor response — exactly what the per-column conversion removes. |
+| **Convert to reflectance** | `(counts − dark) / (white − dark)`. A pixel as bright as the panel comes out at ~1.0. Mention that the conversion reports `inf`/`NaN` rather than hiding them, and repairs nothing. |
+| Check the mean reflectance | The white-reference mean should sit flat at ~1.0. This is the sanity check. |
+| *(optional)* open the reflectance cube in the viewer | Click a leaf: a few percent in blue/red, ~10–20% green peak, 40–60% NIR plateau. |
+| Save | `<name>_ref.img` + `<name>_ref.hdr` next to the raw cube — the hand-off to Part 2. |
+
+**Expected result:** a `<name>_ref.img` / `.hdr` pair written beside the raw cube.
+
+---
+
+## 2. Part 2 — Create ROIs  →  `notebooks/02_create_rois.ipynb`
+
+| Section | Say / show |
+|---|---|
+| Open the reflectance image | The product from Part 1 — point `roi_image` / `roi_image_hdr` at it. |
+| **Draw labeled ROIs** *(interactive)* | The heart of this video. Draw regions on each species, **naming them with the library convention** (e.g. `Soli_sem`), plus soil and background. Save to a `.pkl` under `data/`. |
+| Class-probabilities image | Select by clicking the `Name` cell above the ROI names — not the full rows — then `ROI ClassProbs`. |
+| Re-open and check | Show the per-class masks and the color overlay. A mask that has crept onto background is the most common labeling mistake, and it is much cheaper to catch here. |
+
+**Expected result:** a labeled ROI `.pkl` — the input to Part 3 and to Video 2.
+
+---
+
+## 3. Part 3 — ROI analysis  →  `notebooks/03_roi_analysis.ipynb`
+
+| Section | Say / show |
+|---|---|
+| Class mean spectra | Tight classes vs. spread ones; a bimodal spread means the ROI holds two materials. |
+| Brightness-normalized means | Strips illumination out, leaves shape — that is what separates species. |
+| Two-band scatterplots | The simplest separability view. |
+| PCA-whitened scatterplot | Directions of most variance — note that this is *not* the same as the directions the classes differ in, and point at the species overlap. |
+| **LDA scatterplot** | The fair view: between-class over within-class scatter. Then the `lda_subset` version — restricting to the classes you actually need to tell apart usually separates them far better. |
+| **Mahalanobis histograms** | Where the green line (nearest out-of-class) sits right of the red (furthest within-class), the class is cleanly separable. This is the number to quote. |
+| Probability images | A quick look at where else in the scene each class appears. Say plainly that this is a diagnostic, not a classifier. |
+
+**Expected result:** figures only — nothing is written.
+
+---
+
+## 4. The hand-off (bridge back to Video 2)
+
+Close by showing that the reflectance image **and** the labeled ROIs now feed the
+`upwins-veg-classifier` repo: its training notebook loads these ROIs (via the
+bundled `hsiViewer` shim) alongside the spectral library to train the model —
+the same hand-off Video 1 makes, from the benchtop side.
+
+---
+
+## 5. Talking points worth landing
+
+- **Why a white panel and a dark frame:** a benchtop microscene is lit by one
+  known source, so a panel in frame plus the sensor's dark offset is a complete
+  calibration — no atmospheric model and no in-scene tarps needed.
+- **Why the panel must span the full crop width:** the white reference is
+  resolved per column, so a column that misses the panel has nothing to divide by.
+- **Why the naming convention matters:** ROI names carry the labels the
+  classifier trains on; mismatched names mean mislabeled training data.
+- **Why nothing ships:** the repo is code and configuration; the imagery is
+  yours, under a gitignored `data/`.
+
+---
+
+## 6. After recording
+
+- Tag the state you filmed:
+  ```bash
+  git tag -a v1.0.0-tutorial -m "State used in the tutorial videos"
+  git push origin v1.0.0-tutorial
+  ```
+- Pinned clone command for viewers:
+  ```bash
+  git clone --branch v1.0.0-tutorial https://github.com/upwins/upwins-microscene-preprocessing
+  ```
+- Export the notebooks you filmed (`jupyter nbconvert --to pdf`) if you want a
+  static companion to the video. The research repo carried stale PDF exports
+  that no longer matched the notebooks; regenerate rather than commit them.

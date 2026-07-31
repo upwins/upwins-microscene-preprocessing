@@ -53,6 +53,19 @@ data (the placeholders sit under `data/`, which is gitignored). See
 `docs/data.md` for the expected layout and `docs/recording_runbook.md` for the
 tutorial guide.
 
+### If you use the devcontainer
+
+`.devcontainer/` bind-mounts an external data directory over the repo's `data/`:
+
+```
+source=${localEnv:HOME}/projects/upwins/data  ->  /workspaces/upwins-microscene-preprocessing/data
+```
+
+**The host path is hardcoded.** Edit that `mounts` line in
+`.devcontainer/devcontainer.json` if your data is not at `~/projects/upwins/data`,
+or Docker silently creates an empty directory and the notebooks fail with
+missing-file errors. See `docs/data.md`.
+
 ## Acknowledgment
 
 This material is based upon work supported by the National Science Foundation
