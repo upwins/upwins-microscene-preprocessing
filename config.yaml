@@ -1,0 +1,108 @@
+# ==========================================================================
+# Configuration for the UPWINS microscene preprocessing project.
+# Edit paths/parameters here rather than in the notebooks. Paths are relative
+# to the repo root; the notebooks resolve them from there (so Jupyter can be
+# launched from either the repo root or the notebooks/ folder).
+#
+# No imagery, dark frames or ROI pickles ship in this repo -- you supply them.
+# The paths below are placeholders pointing under data/ (gitignored); edit them
+# for your collection, or point them at wherever you keep your data.
+# ==========================================================================
+
+paths:
+  # ------------------------------------------------------------------------
+  # NOTEBOOK 01 -- convert a raw microscene cube to reflectance.
+  #
+  # The two directories below are the collection and its dark frame. A dark
+  # frame is acquired with the lens cap on, immediately before the image, and
+  # lives in its own folder.
+  # ------------------------------------------------------------------------
+  image_dir:  data/100104_Allied_3_7_2025_2015_06_04_18_33_04
+  dark_dir:   data/100101_Allied_3_7_2025_dark_2015_06_04_18_03_15
+
+  # ENVI image cubes are given as a pair: the image file and its header. Both
+  # entries of a pair must name the same cube (the notebooks assert this).
+  #
+  # LEAVE A PAIR BLANK (the common case) to let notebook 01 pick the
+  # alphabetically first .hdr found in the directory above. It prints every
+  # candidate it found with the chosen one marked, so you can see what it took.
+  # Set them explicitly whenever a directory holds more than one cube -- which
+  # one you get is otherwise decided by sort order, not by you.
+  raw_image:
+  raw_image_hdr:
+  dark_image:
+  dark_image_hdr:
+
+  # PNG preview that notebook 01 draws the crop box on. Figure only -- it never
+  # reaches the reflectance conversion. Blank => the alphabetically first .png
+  # in image_dir.
+  preview_png:
+
+  # ------------------------------------------------------------------------
+  # NOTEBOOK 02 -- draw and save labeled ROIs on a reflectance image.
+  #
+  # roi_image is a reflectance product: notebook 01 writes <name>_ref.img and
+  # <name>_ref.hdr next to the raw cube it converted.
+  # roi_pickle is the ROI file notebook 02's evaluation section re-opens (the
+  # viewer itself prompts for a save location when you save ROIs).
+  # ------------------------------------------------------------------------
+  roi_image:      data/morven_9-2025/raw_55691_or_ref.img
+  roi_image_hdr:  data/morven_9-2025/raw_55691_or_ref.hdr
+  roi_pickle:     data/pkl/ROIs_4-25_Ilex_vom.pkl
+
+  # ------------------------------------------------------------------------
+  # NOTEBOOK 03 -- ROI spectra, PCA/LDA and Mahalanobis separability.
+  #
+  # Deliberately separate keys from notebook 02's: in the research repo these
+  # notebooks pointed at two different collections, and separating them keeps
+  # that behavior rather than silently re-pointing notebook 03. To analyze the
+  # ROIs you have just drawn, set these to the same values as roi_image /
+  # roi_image_hdr / roi_pickle above.
+  # ------------------------------------------------------------------------
+  analysis_image:      data/4-10-2025/100124_HarrisMicro_20250410_2015_06_04_17_52_31/raw_0_ref
+  analysis_image_hdr:  data/4-10-2025/100124_HarrisMicro_20250410_2015_06_04_17_52_31/raw_0_ref.hdr
+  analysis_roi_pickle: data/pkl/ROIs_4-10_Chas_lat.pkl
+
+crop:
+  # Notebook 01. Rows and columns of the RAW cube to keep. Choose them so that
+  # the upper (or lower) portion of the crop is the white reference square, and
+  # so that the square extends the full width of the crop.
+  # Notebook 01 previews these as a red box on preview_png before using them.
+  crop_rows: [1, 1999]
+  crop_cols: [95, 600]
+
+white_reference:
+  # Notebook 01. Rows of the CROPPED image (not the raw cube) that contain the
+  # white reference square. Notebook 01 checks that these lie inside the crop
+  # above and raises naming this key if they do not.
+  white_ref_rows: [0, 530]
+
+display:
+  # Percentile stretch applied when rendering an RGB image from a cube.
+  stretch: [2, 98]
+  # Stretch used by the interactive ROI-drawing viewer in notebook 02.
+  viewer_stretch: [0, 99.5]
+  # Wavelength targets (nm) for the red, green and blue display bands. The band
+  # nearest each target is used.
+  rgb_band_targets: [650, 550, 460]
+
+analysis:
+  # Notebook 03. The subset of ROI classes used for the second (vegetation-only)
+  # LDA scatterplot. These names must appear in the ROI pickle.
+  lda_subset: ['Soli_sem', 'Soil', 'Background']
+
+# ==========================================================================
+# Second-collection example -- 8-21-2025 Baccharis.
+#
+# research_UPWINS_Microscene carried a second copy of notebook 1 whose only
+# differences were the tuning literals for this collection. That duplicate is
+# not carried over (see AUDIT_HANDOFF.md, A5/D8); its values are preserved here
+# verbatim so the collection stays reproducible. To use it, move these five
+# values into the live keys above.
+#
+#   image_dir:       data/8-21-2025/100157_Allied_20250821_Baccharis_2015_06_04_17_51_49
+#   dark_dir:        data/8-21-2025/100156_Allied_20250821_dark_2015_06_04_17_48_03
+#   crop_rows:       [1, 1100]
+#   crop_cols:       [145, 437]
+#   white_ref_rows:  [0, 300]
+# ==========================================================================
