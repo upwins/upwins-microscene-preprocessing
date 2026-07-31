@@ -1,0 +1,59 @@
+# UPWINS Microscene Preprocessing
+
+Turn raw microscene hyperspectral imagery into labeled ROI spectra for the
+`upwins-veg-classifier`. Three steps:
+
+1. **Convert to reflectance** — crop the cube, average a dark frame and an
+   in-scene white reference panel, and divide → reflectance.
+2. **Create ROIs** — draw and save labeled regions on the reflectance image.
+3. **Analyze ROIs** — class mean spectra, PCA/LDA scatterplots, and Mahalanobis
+   separability.
+
+Companion repos: **`upwins-hsi-preprocessing`** (the same pipeline for airborne
+imagery, calibrated from in-scene tarps) and **`upwins-veg-classifier`**
+(training and prediction, the consumer of this repo's outputs).
+
+## Quickstart
+
+```bash
+python -m venv .venv && source .venv/bin/activate     # or use the devcontainer
+pip install -r requirements.txt
+pip install -e .                                      # makes `upwins_microscene` importable
+jupyter lab                                           # launch from the repo root or notebooks/
+```
+
+> The devcontainer does the two install steps for you.
+
+| Notebook | What it does |
+|----------|--------------|
+| `notebooks/01_convert_to_reflectance.ipynb` | Dark frame + white-reference panel → reflectance. |
+| `notebooks/02_create_rois.ipynb` | Draw and save labeled ROIs on a reflectance image. |
+| `notebooks/03_roi_analysis.ipynb` | ROI spectra, PCA/LDA scatterplots, Mahalanobis separability. |
+
+## Layout
+
+```
+config.yaml              All paths and parameters live here.
+notebooks/               The three deliverable notebooks (run in order).
+src/upwins_microscene/   Importable support code (installed via `pip install -e .`).
+src/hsiViewer/           Interactive PyQt viewer + ROI tools. Import path kept as `hsiViewer`
+                         so ROI pickles (recorded as hsiViewer.hsi_viewer_ROI) load.
+data/                    Not committed -- your imagery, dark frames and ROI pickles go
+                         here; see docs/data.md.
+docs/                    Data guide and recording runbook.
+AUDIT_HANDOFF.md         What was cleaned up, what was declined, what was verified.
+```
+
+## Data
+
+**Nothing ships in this repo** — no imagery, no dark frames, no ROI pickles. You
+supply your own, so the notebooks do not run from a bare clone. All paths and
+parameters are in `config.yaml`; point the image pairs and directories at your
+data (the placeholders sit under `data/`, which is gitignored). See
+`docs/data.md` for the expected layout and `docs/recording_runbook.md` for the
+tutorial guide.
+
+## Acknowledgment
+
+This material is based upon work supported by the National Science Foundation
+under Grant No. 2319470.

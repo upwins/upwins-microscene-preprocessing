@@ -1,0 +1,21 @@
+# Data lives outside the repo (bind-mounted over data/ in the devcontainer).
+# Nothing under data/ is committed, so this needs no exceptions. Nothing ships in
+# the repo -- you supply microscene imagery, dark frames and ROI pickles under
+# data/. See docs/data.md.
+data/
+
+# Notebook / Python cruft
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.env
+temp/
+
+# Build metadata from `pip install -e .`
+*.egg-info/
+build/
+dist/
+
+# NOTE: .devcontainer/ is deliberately NOT ignored. The research repo this was
+# cut from ignored it, which is why it had no container; the devcontainer is the
+# primary install path here, exactly as in the two companion repos.

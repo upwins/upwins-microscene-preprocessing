@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "upwins-microscene-preprocessing"
+version = "1.0.0"
+description = "White-reference/dark-frame conversion of microscene hyperspectral imagery to reflectance, ROI collection, and ROI separability analysis."
+readme = "README.md"
+requires-python = ">=3.10"
+# Kept as a table deliberately. The PEP 639 string form (license = "MIT") needs
+# setuptools >= 77, which would mean bumping [build-system] requires above and
+# relying on build isolation to fetch it — that breaks
+# `pip install --no-build-isolation` in pinned/offline environments. The table
+# form only costs a deprecation warning on new setuptools. Do not "modernize".
+license = {text = "MIT"}
+
+# No [project.dependencies] on purpose. Runtime dependencies are pinned in
+# requirements.txt, which is the single source of truth for this project, and
+# duplicating them here would let the two lists drift. `pip install -e .` exists
+# only to put `upwins_microscene` and `hsiViewer` on the import path; install
+# requirements.txt first (the devcontainer and the README both do).
+
+[tool.setuptools.packages.find]
+where = ["src"]
