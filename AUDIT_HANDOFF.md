@@ -75,3 +75,277 @@ in phase 3), the three stale notebook PDF exports, the third-party IEEE paper, t
 four `from_*/` per-person upload folders, `in_development_code/`, and the committed
 5.8 MB ROI pickle `test_baccharis_ham_with_backgrounds.pkl` (§6a decision 1:
 nothing ships).
+
+---
+
+## 2. What shipped
+
+The repo is 1.7 MB, of which 1.3 MB is the two instructional screenshots
+embedded in notebook 02. The research repo it came from was ~34 MB working and
+53 MB of history.
+
+```
+README.md                     Quickstart -> notebook table -> Layout -> Data ->
+                              devcontainer -> Acknowledgment (NSF 2319470)
+LICENSE                       MIT, copied verbatim (see section 5)
+config.yaml                   every path and parameter, commented
+pyproject.toml                src/ layout, package upwins_microscene
+requirements.txt              pinned, with the companions' comment header
+.gitignore                    data/ in full + notebook/Python/build cruft
+.devcontainer/                python:3.12-bookworm + python3-pyqt5,
+                              postCreateCommand editable install,
+                              ${localEnv:HOME} mount, no --gpus
+notebooks/
+  01_convert_to_reflectance.ipynb   dark + white-reference panel -> reflectance
+  02_create_rois.ipynb              draw and save labeled ROIs
+  03_roi_analysis.ipynb             ROI spectra, PCA/LDA, Mahalanobis separability
+src/upwins_microscene/
+  __init__.py
+  file_search.py              the file_names class, fixed (B1/B2)
+  display.py                  make_rgb, ROI overlay, mask grid
+  reflectance.py              the conversion + the geometry guards (B4/B5)
+  roi_stats.py                class means, whitening, LDA, Mahalanobis (B8)
+src/hsiViewer/                synced from upwins-hsi-preprocessing, incl. the
+                              loadROIs fix. Import path kept as `hsiViewer` so
+                              ROI pickles load.
+docs/
+  data.md                     what you supply, what the notebooks produce, the mount
+  recording_runbook.md        tutorial guide, cross-referenced as Video 3
+AUDIT_HANDOFF.md              this document
+data/                         gitignored in full; nothing ships
+```
+
+Eight commits, one per phase of the cleanup plan:
+
+| Commit | Phase | Findings closed |
+|---|---|---|
+| `03ed1a9` | 0 Scaffold | A7, C1, C2, C7, C8 |
+| `e1b75fc` | 1 Fidelity import | C4, C3 (first half) |
+| `42dc03e` | 2 Packaging | C2 |
+| `2988080` | 3 Config | A1, A2, A5 |
+| `2b24edf` | 4 Extract support code | B1, B2, B4, B8, B10 |
+| `93ac579` | 5 Correctness | A3, A4, B3, B5, B6, B7, B9 |
+| `bb513b0` | 6 Narration + docs | A6, C5 (first half), C9, C11 |
+| `e6915eb` | 7 Hygiene | C3 (second half), C5 (second half), C6, C10 |
+
+### Coverage of all 28 findings
+
+Every finding in the plan's section 3 is accounted for. Two landed differently
+from the plan's description, and both are called out below rather than left to
+be noticed.
+
+| # | Finding | Outcome |
+|---|---|---|
+| A1 | No configuration file | **Closed.** `config.yaml` holds every path, crop bound, white-reference bound, stretch and RGB band target. All the `<<<=== You need to modify these ===>>>` banners are gone. **Deviation:** the plan's A1 text says *five* red-HTML cells; there are **four** (the plan's own anchor table lists 2, 7, 10, 13, and that is what was found and removed). |
+| A2 | Dead Windows paths in nb 3 | **Closed.** The `C:/spectral_data` cell is deleted; the live-paths cell no longer carries a commented-out copy of itself. |
+| A3 | nb 3's WIP metrics section does not run | **Closed** by deletion (decision 4). See section 4 for what those cells were reaching for. |
+| A4 | nb 2 `NameError` on a clean run | **Closed.** The RGB figure titles from `fname_img`. |
+| A5 | Two copies of notebook 1 | **Closed.** The duplicate is not carried over; its five tuning values are preserved verbatim in `config.yaml` (D8). |
+| A6 | No client-facing documentation | **Closed.** README, `docs/data.md`, `docs/recording_runbook.md`, and narration above every code cell. |
+| A7 | No devcontainer, `.gitignore` blocks one | **Closed.** `.devcontainer/` ships and `.gitignore` says in a comment why it is not ignored. |
+| B1 | `find_files()` writes to globals | **Closed** in `file_search.py`; a second instance no longer extends the first's lists, and `find_files()` is idempotent. |
+| B2 | Hardcoded list indices into the file search | **Closed** by `file_search.select` (D2). |
+| B3 | `loadROIs` data-loss bug | **Closed** by importing the companion's `hsiViewer` (D1); verified at line 523. |
+| B4 | Reflectance conversion | **Vectorized only** (decision 2, section 6d). Bit-identical; the three sub-questions are flagged in `reflectance.py`'s docstring, not fixed. |
+| B5 | Crop/white-reference geometry unchecked | **Closed** by `reflectance.check_geometry` (D5), minus the full-width span, which is not derivable from config -- see section 4. |
+| B6 | Viewer cell inspects the wrong array | **Closed.** It opens `imArr_cropped`. |
+| B7 | `_ref` filename convention | **Closed.** `<name>_ref.img` + `.hdr` (decision 3, D4). |
+| B8 | nb 3 cells 28/30 ~90% duplicated | **Closed** by `roi_stats.mahalanobis_distances`; both paths preserved exactly. |
+| B9 | Plot loop draws the wrong mean | **Closed** (D3). |
+| B10 | `im.List`/`dataList` computed twice, used once | **Closed.** Gone from nb 2 entirely; built in nb 3 in the one cell that uses it. |
+| C1 | requirements unpinned, 8 unused entries | **Closed** (D7). |
+| C2 | No `pyproject.toml`, no `src/` layout | **Closed.** |
+| C3 | `hsiViewer` a stale fork; three unused modules | **Closed both halves.** The fork is resynced; the three unused modules stay, deliberately -- see section 4. |
+| C4 | Notebook filenames | **Closed.** `NN_verb_noun.ipynb`. |
+| C5 | ~9 MB of committed outputs and screenshots | **Closed.** All outputs stripped; nb 1's four screenshot-only markdown cells replaced with prose. Notebook 02's two instructional screenshots are kept, deliberately -- see section 4. |
+| C6 | Copy-pasted import block | **Closed.** One trimmed block per notebook. |
+| C7 | `LICENSE` copyright line | **Flagged, not changed** (decision 6b). Still the only open owner item -- section 5. |
+| C8 | `.gitignore` | **Closed.** |
+| C9 | Typos in client-facing prose | **Closed** for everything that survived the rewrite; see section 4 for the full list. |
+| C10 | Mixed kernel metadata | **Closed, but it was not a defect in the kept files.** The plan cites 3.12.9 / 3.11.4 / 3.11.9; all three *kept* notebooks already carried an identical kernelspec at Python 3.12.9. The mixed versions were in files this repo does not carry (`in_development_code/`, the `from_*/` folders). Phase 7 set the kernelspec explicitly anyway, so it stays consistent. |
+| C11 | nb 1 headings jump Part 3 -> Part 6 | **Closed.** The headings run Part 0 through Part 4. |
+
+---
+
+## 3. The behaviour-change register (section D), as implemented
+
+All eight rows were approved before implementation started. Each was implemented
+to its stated resolution and nothing else.
+
+| # | Change | As implemented |
+|---|---|---|
+| D1 | `hsiViewer.loadROIs` fix | `src/hsiViewer/` taken wholesale from `upwins-hsi-preprocessing` @ `ca90b2f`; not hand-patched. Verified after copying that `hsi_viewer_ROI.py:523` stores the loaded mask (section 1). |
+| D2 | Which cube gets processed | `file_search.select`: explicit `config.yaml` key wins; blank falls back to `sorted(candidates)[0]` and prints every candidate with the chosen one marked. Applied to `raw_image_hdr`, `dark_image_hdr` and `preview_png`. **The `preview_png` default shifts from positional index 1 to `sorted()[0]`**, so the crop-preview figure may show a different PNG; it never reaches the conversion. `fname_hres_jpg` and the `.jpg` search are dropped as dead. The `'None'` sentinel is gone: a missing file raises `FileNotFoundError` naming the key and the directory searched. |
+| D3 | nb 3's normalized-spectra figure | The mean line, title and grid calls moved inside the `for name in roi_names:` loop, mirroring the cell above. Values unchanged; only which are drawn and on which axes. |
+| D4 | The `_ref` filename | `<name>_ref` -> `<name>_ref.img` (+ `.hdr`), by dropping `ext=''` so `spectral`'s default applies. Pixel values bit-identical, still float32. |
+| D5 | Crop / white-reference geometry asserts | `reflectance.check_geometry` **raises** (does not warn) and names the offending `config.yaml` key. Checks: crop bounds inside the raw cube, `white_ref_rows` inside the cropped row range, and `white_ref_rows[0] < white_ref_rows[1]`. The full-width span is **not** asserted, per D5 -- see section 4. |
+| D6 | Non-finite output warning | `to_reflectance` counts non-finite output pixels and prints how many and what fraction, saying explicitly that nothing was substituted or clipped. No value changes. |
+| D7 | Pinning `requirements.txt` | Pinned to the companions' versions for every shared package, plus `Pillow==10.4.0` for `mpimg.imread`. **The versions that produced any existing results are unknown** -- the notebooks record only Python 3.12.9 -- and `requirements.txt` says so in its header. |
+| D8 | Deleting the duplicate notebook 1 | Deleted (not imported). All five second-collection values -- `image_dir`, `dark_dir`, `crop_rows`, `crop_cols`, `white_ref_rows` for the 8-21-2025 Baccharis collection -- are preserved verbatim as a labelled commented block at the foot of `config.yaml`. They also remain recoverable from `research_UPWINS_Microscene` history at `6032500`. |
+
+**Nothing was implemented that changes an output and is not in this table.** Two
+places came close enough to be worth naming:
+
+- **Notebook 03's image and ROI keys are separate from notebook 02's**
+  (`analysis_image` vs `roi_image`). Merging them into one shared pair would
+  have read better, but it would have changed which file notebook 03 opens --
+  an output change not in the register -- so the two notebooks keep the
+  collections they pointed at, and `config.yaml` says how to point them at the
+  same one.
+- **Removing dead computation** (`im.List`/`dataList` in notebook 02, the
+  `fname_hres_jpg` line, the `roi_Ws[name]` assignment overwritten on the next
+  line in notebook 03's cell 30, notebook 02's shape `print`s for arrays it no
+  longer builds). These change what is printed, not what is computed or saved.
+
+---
+
+## 4. What was deliberately not changed
+
+The plan's list, and what it looks like in the shipped repo.
+
+- **The conversion formula.** The dark correction is still a per-band scalar
+  against a per-column white reference; a near-zero denominator still produces
+  `inf`/`NaN` that propagate into the saved cube; output is still unclipped. All
+  three are documented at the top of `src/upwins_microscene/reflectance.py`.
+  Only the report added by D6 is new, and it substitutes nothing.
+- **The full-width white-panel span (B5).** That the panel physically spans the
+  full width of the crop is a property of the imagery, not of the configured
+  bounds, so there is nothing in `config.yaml` to check it against. It is
+  documented instead -- in `check_geometry`'s docstring, in `config.yaml`'s crop
+  section, in notebook 01's Part 2 narration, and in `docs/data.md` -- and the
+  crop-preview figure exists so it can be checked by eye.
+- **`mu`'s order-dependence in notebook 03.** The LDA cells use the global mean
+  bound in the PCA cell. A comment there now says so and says that re-running an
+  LDA cell after a Mahalanobis cell would have used a class mean instead. Not
+  repaired -- though note that extracting the Mahalanobis code into `roi_stats`
+  removed the rebinding as a side effect: `mu` is now a local inside the
+  function, so the hazard is gone even though nothing about a linear run changed.
+- **The `< 100` spectrum threshold** and the pooled-whitening fallback in the
+  Mahalanobis code: carried over exactly, as `min_class_spectra=100`.
+- **Numerical constants:** eigenvalue truncation tolerances (`1e-6`, `1e-8`),
+  the Mahalanobis clip at 100, the `[2,98]` display stretch and `make_rgb`'s
+  650 / 550 / 460 nm band targets. The stretch and the band targets are now
+  `config.yaml` values and function defaults -- with those same numbers.
+- **Notebook 03's hardcoded class subset**, now `analysis.lda_subset` in
+  `config.yaml` with the same three names.
+- **Notebook 02's ROI-overlay plot title**, which labels the figure with the ROI
+  pickle's filename rather than the image's. Ambiguous, so untouched; the
+  comment above it says it is deliberate.
+- **The three unused viewer modules** (`hsi_viewer.py`, `hsi_viewer_2.py`,
+  `hsi_viewer_layers.py`). No notebook imports them any more, but `src/hsiViewer/`
+  is a verbatim vendored sync of `upwins-hsi-preprocessing` (decision 6c.1).
+  Pruning modules here would break the byte-identity that makes re-syncing safe
+  and would fork this copy from its source of truth. This is the companion's
+  still-open **C4**, and the companion is where to decide it.
+- **Notebook 02's two instructional screenshots** (1.27 MB of the repo's 1.7 MB).
+  They show which control to click to produce a class-probabilities image, which
+  is a genuine instruction and not a stand-in for narration. If the size matters
+  more than the instruction, they could move to `docs/` as image files -- worth a
+  decision, not worth making unasked.
+- **One `f`-string with no placeholders** in notebook 03's two-band scatterplot
+  title, inherited as-is. Harmless; removing the `f` changes nothing.
+
+### Typos fixed (C9)
+
+`proceedires`, `Buils`, `Exctract`, `origonal`, `Origonial`, `worinking`,
+`creatre`, `croppping`, `refernce`, `inage`, `refleactance`, `Martrix`,
+`Transofrmed`, `thei`, `Im.Arr`, and "drop ranges" where crop ranges were meant.
+`iamge`, `bollean`, `smays`, `sctructures`, `seaches`, `exenstion`,
+`imedieately`, `high-resoluion`, `seperate`, `stablize`, `covaraince`,
+`coavariance` and `ACU` were in cells that this cleanup deleted or rewrote
+outright, so they are gone with them.
+
+### What notebook 03's deleted WIP section was reaching for (A3)
+
+The removed cells wanted a per-class `classification_report` and ROC/AUC curves
+over the Mahalanobis scores. They referenced `gt_list` (a per-pixel ground-truth
+vector), `MD_all` (a per-class score matrix over those same pixels) and
+`class_names` -- none of which the notebook ever built, and `MD` is not `MD_all`.
+Finishing the idea needs a labeled ground-truth image aligned to the scene, which
+this pipeline does not produce; the ROI masks alone cannot stand in, because
+scoring the training pixels against themselves is what the separability
+histograms in Part 7 already do more honestly.
+
+---
+
+## 5. Open owner items
+
+**One, deliberately left open** (decision 6b):
+
+- **The `LICENSE` copyright line.** This repo carries
+  `Copyright (c) 2025 William F Basener`, inherited verbatim from
+  `research_UPWINS_Microscene`; both `upwins-hsi-preprocessing` and
+  `upwins-veg-classifier` say `Copyright (c) 2025 upwins`. Flagged, not
+  harmonized, and no replacement invented. This is the same posture as the
+  companions' **P2-9 / D** (grant number / license / companion-repo name), and
+  one explicit answer would close it in all three repos at once.
+
+**Inherited from the companions**, noted because this repo now shares them:
+
+- `upwins-hsi-preprocessing`'s **C4** -- the three unused viewer modules, above.
+- `upwins-hsi-preprocessing` / `upwins-veg-classifier` **P2-9 / D** -- the NSF
+  grant number (2319470) and the attribution wording, awaiting one confirmation.
+  This repo's README carries the same acknowledgment text as both companions.
+
+**Placeholder that needs a real value:** `docs/data.md` ends with a TODO for the
+imagery download link or DOI. Until that is filled in, a fresh clone has no way
+to obtain the data.
+
+---
+
+## 6. What was verified, and what was not
+
+The same shape as both companions' audits, because this environment had the same
+limits: **no microscene imagery, no dark frames, no ROI pickles, and no display.**
+
+### Verified
+
+| Check | Result |
+|---|---|
+| `pip install -r requirements.txt` then `pip install -e .` in a clean venv | Passes. Every pin resolves, including `spectral` and `PyQt5`. |
+| From inside `notebooks/`, `QT_QPA_PLATFORM=offscreen`: `import hsiViewer.hsi_viewer_ROI` and `from upwins_microscene import display, reflectance, roi_stats, file_search` | Passes. No `os.chdir`, no `sys.path` mutation. |
+| Every code cell in all three notebooks parses (`ast.parse`) | Passes. |
+| Each notebook round-trips byte-identically under `json.dumps(..., indent=1, ensure_ascii=True) + '\n'` | Passes for all three. |
+| `pyflakes src/upwins_microscene/*.py` | Clean. |
+| `pyflakes` over each notebook's flattened code | No undefined names. One intentional side-effect import (notebook 03's `hsi_viewer_ROI`, needed for unpickling) and one inherited placeholder-free f-string. |
+| **B4 / decision 2:** the vectorized conversion vs. a verbatim copy of the original double loop | `np.testing.assert_array_equal` passes -- identical values *and* identical `NaN`/`inf` placement -- with matching `dtype` and `shape`, on a (61, 17, 29) synthetic cube in both float32 and float64, including an exact-zero denominator across a whole column, a single-band zero denominator, and a zero-variance column. Confirms the dtype point in the plan's section 6d: the pre-allocated `np.zeros` destination is what keeps float32 inputs producing a float64 result, as the loop did. |
+| **Every other phase-4 extraction**, to the same standard | 24 checks in total, all passing: `make_rgb` (defaults and explicit stretch), the ROI overlay's pixel output, `plot_roi_masks`' subplot count, `mahalanobis_distances` against notebook 3's cell 28 *and* cell 30 forms, `pooled_covariance` (all classes and a subset with the full `nSpec`), `whitening_matrix` at both tolerances and its untruncated eigenvalues, `class_means`, and both LDA cells end to end (transform matrix, plotted eigenvalues and transformed spectra). |
+| **B1/B2/D2:** `file_search` behaviour | `find_files` writes to the instance, is idempotent, and does not extend another instance's lists; a blank config key takes `sorted()[0]` and prints all candidates; an explicit key wins; a missing file and an empty directory each raise `FileNotFoundError` naming the key and the directory. |
+| **B5/D5:** the geometry guards | Both shipped collections' bounds pass unchanged; six malformed cases each raise `ValueError` naming the right `config.yaml` key. |
+| **D1:** the `loadROIs` fix is present | `hsi_viewer_ROI.py:523` stores `np.reshape(mask, ...)`, not an empty mask. Byte-identity of all five modules against the companion recorded in section 1. |
+| **Phase 1 fidelity** | All three notebooks and `microscene_functions.py` byte-identical to their sources at import (section 1). |
+
+### Not verified
+
+- **The notebooks have not been run end to end**, in whole or in part. There is
+  no microscene cube, no dark frame and no ROI pickle in this environment, and
+  no display for the PyQt viewer. Everything above is static analysis plus
+  unit-level execution of the extracted logic against synthetic inputs.
+- **The conversion has never been run on a real cube here.** The bit-identity
+  proof covers synthetic cubes in both dtypes, including the degenerate cases;
+  the plan asked for a real cube as the other half of that check and none was
+  available.
+- **The viewer windows have not been opened**, so the ROI drawing, saving and
+  re-loading path -- including the D1 fix in its real workflow -- is verified by
+  reading the code, not by exercising it.
+- **The devcontainer has not been built.** It is the companion's, with the
+  image name and mount target changed.
+- **No reflectance product has been written**, so the `.img` extension change
+  (D4) is verified from `spectral.envi.save_image`'s documented default
+  behaviour and the companion's identical call, not from a file on disk.
+- **The pinned versions are not the versions that produced any existing
+  results** (D7). Those are unknown and unrecoverable from the notebooks.
+
+---
+
+## 7. If you pick this up next
+
+- The plan this was built from is `docs/CLEANUP_PLAN.md` in
+  `upwins/research_UPWINS_Microscene`. That repo stays as the provenance record;
+  nothing was committed to it, and nothing was committed to either companion.
+- `src/hsiViewer/` is a **vendored copy**. Fix bugs in
+  `upwins-hsi-preprocessing/src/hsiViewer/` and re-sync; do not patch it here.
+- The one decision waiting on the owner is the `LICENSE` line (section 5).
+- The first thing worth doing with real data is a **run-through of all three
+  notebooks on one collection**, which would close most of "Not verified" above
+  in a single sitting.
