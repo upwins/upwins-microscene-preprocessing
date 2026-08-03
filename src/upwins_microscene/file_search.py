@@ -94,3 +94,43 @@ def select(candidates, configured, key, kind, directory):
     for candidate in ordered:
         print(('  --> ' if candidate == chosen else '      ') + candidate)
     return chosen
+
+
+# ENVI stores a cube as a data file plus a text header. The data file may carry
+# one of these extensions or none at all, so a bare `os.path.splitext` is not
+# safe here: it strips whatever follows the last dot, which eats part of a real
+# name like `raw_8-21-2025.v2`. Match a known extension instead.
+#
+# Kept in step with `upwins-hsi-preprocessing/src/upwins_hsi/utils.py`, which
+# defines the same three helpers for the same reason. The two repos are separate
+# packages, so this is a deliberate parallel definition rather than a vendored
+# copy like `src/hsiViewer/`; change both together.
+ENVI_DATA_EXTENSIONS = ('.img', '.bin', '.dat', '.raw')
+
+
+def envi_basename(image_path):
+    """Strip a known ENVI data extension from ``image_path``, if it has one."""
+    root, ext = os.path.splitext(image_path)
+    return root if ext.lower() in ENVI_DATA_EXTENSIONS else image_path
+
+
+def reflectance_paths(image_path):
+    """Return ``(hdr, img)`` for the reflectance product of a raw cube.
+
+    Derived from the cube's *basename*, so a data extension is not carried into
+    the middle of the product name: ``raw_36286.bin`` yields
+    ``raw_36286_ref.hdr`` / ``raw_36286_ref.img``, not ``raw_36286.bin_ref.*``.
+    """
+    base = envi_basename(image_path) + '_ref'
+    return base + '.hdr', base + '.img'
+
+
+def same_cube(image_path, header_path):
+    """True if a data file and an ENVI header name the same cube.
+
+    Accepts both header conventions -- ``<file>.hdr`` and ``<base>.hdr`` -- so a
+    ``raw_5.bin`` cube pairs with either ``raw_5.bin.hdr`` or ``raw_5.hdr``,
+    while a genuine mismatch still fails.
+    """
+    return envi_basename(image_path) == envi_basename(
+        os.path.splitext(header_path)[0])
