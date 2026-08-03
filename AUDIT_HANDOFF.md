@@ -398,6 +398,16 @@ limits: **no microscene imagery, no dark frames, no ROI pickles, and no display.
   nothing was committed to it, and nothing was committed to either companion.
 - `src/hsiViewer/` is a **vendored copy**. Fix bugs in
   `upwins-hsi-preprocessing/src/hsiViewer/` and re-sync; do not patch it here.
+  Last re-synced from that repo's `main` at `2356cd6`, which brought three
+  `loadROIs` fixes: the Load ROIs dialog is now an Open dialog rather than a
+  Save one; saved ROI colors (written as `'#rrggbb'` strings) are parsed as
+  such instead of being indexed as `(r, g, b)` triples, which had made loading
+  any ROI file raise `TypeError`; and loaded masks are rotated back into the
+  viewer's orientation instead of reshaped, which had silently moved every ROI
+  pixel when `rotate=True` -- the setting `notebooks/02_create_rois.ipynb` uses.
+  Loaded ROIs are also painted onto the image overlay now, not just listed in
+  the table. All five modules are byte-identical to the source of truth;
+  `__init__.py` is the sole intended deviation (this vendoring note).
 - The one decision waiting on the owner is the `LICENSE` line (section 5).
 - The first thing worth doing with real data is a **run-through of all three
   notebooks on one collection**, which would close most of "Not verified" above
