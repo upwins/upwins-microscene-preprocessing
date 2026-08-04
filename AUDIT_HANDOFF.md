@@ -791,7 +791,12 @@ plot open, closing only the main window returned control after the change and
 hung before it. The underlying rule was confirmed separately — two pyqtgraph
 windows open, close one and `pg.exec()` keeps running; close both and it returns.
 
-**Also narrated**, since one stray window is still enough to hold the kernel (a
-plot you opened from somewhere else, say): notebook 01's two viewer cells and
-notebook 02's now carry a `⚠️` callout saying to close every window the viewer
-opened, and why the cell stays busy until you do.
+**Not narrated, deliberately.** A `⚠️` callout explaining the busy-kernel
+mechanism was drafted for the three viewer cells and then removed: the fix covers
+every window these viewers can create — the bootstrap `pg.plot()` is closed in
+`__init__`, `imv` is re-parented into the layout (or is itself the main window),
+`box_ROIs_frame` is a `QFrame` in a layout, and `specPlot` is now closed with the
+viewer — so closing the viewer window is sufficient and the existing "close it to
+return control to the notebook" line is the whole story. Since these cells are
+the video script, an explanation of a fixed problem would only raise a doubt that
+has to be talked back down.
