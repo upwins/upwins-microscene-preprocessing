@@ -27,17 +27,17 @@ Per data collection:
   can check this by eye; no automated check can do it for you, which is why the
   crop bounds are tuned in the notebook cell that draws them rather than set in
   `config.yaml`.
-- **ROI pickles** — produced by notebook 02 and read back by notebooks 02 and 03.
-  They deserialize to `hsiViewer.hsi_viewer_ROI.ROIs_class`, which is why
-  `hsiViewer` is installed under exactly that import name here and in
-  `upwins-veg-classifier`.
+- **ROI pickles** — produced by notebook 02 at `roi_pickle` and read back by
+  notebooks 02 and 03. They deserialize to `hsiViewer.hsi_viewer_ROI.ROIs_class`,
+  which is why `hsiViewer` is installed under exactly that import name here and
+  in `upwins-veg-classifier`.
 
 ## What the notebooks produce
 
 Notebook 01 writes the reflectance product next to the raw cube it converted, as
 the pair `<name>_ref.img` + `<name>_ref.hdr`. Notebook 02 opens that product —
-by default, with no configuration — and writes ROI `.pkl` files wherever you
-choose to save them in the viewer. Notebook 03 is optional: it reads an image and
+by default, with no configuration — and writes ROI `.pkl` files, offering
+`roi_pickle` as the save location. Notebook 03 is optional: it reads an image and
 an ROI pickle and produces figures only, writing nothing.
 
 The reflectance images and ROI pickles this repo produces feed the companion
@@ -46,20 +46,20 @@ The reflectance images and ROI pickles this repo produces feed the companion
 ## Suggested layout
 
 ```
-data/                            External, gitignored -- you create this.
-├── <collection>/
-│   ├── raw_0_or / .hdr                   the raw cube        (raw_image_hdr)
-│   ├── raw_0_or.png                      quicklook           (preview_png)
-│   └── raw_0_or_ref.img / .hdr           written by notebook 01
-├── <collection>_dark/
-│   └── raw_0_or / .hdr                   the dark frame      (dark_image_hdr)
-└── pkl/
-    └── ROIs_<date>_<species>.pkl     saved from notebook 02's viewer
+data/                          External, gitignored -- you create this.
+├── my_collection/
+│   ├── raw_0 / .hdr               the raw cube      (raw_image_hdr)
+│   ├── raw_0.png                  quicklook         (preview_png)
+│   ├── raw_0_ref.img / .hdr       written by notebook 01
+│   └── ROIs.pkl                   saved from notebook 02's viewer (roi_pickle)
+└── my_collection_dark/
+    └── raw_0 / .hdr               the dark frame    (dark_image_hdr)
 ```
 
-`config.yaml`'s placeholders follow the collection naming the original research
-data used (`100104_Allied_3_7_2025_...` and its `..._dark_...` companion), with
-illustrative cube names inside them; edit both for your data.
+`config.yaml`'s placeholders use those generic names. Real collections are named
+by the Headwall software and look more like
+`100104_Allied_3_7_2025_2015_06_04_18_33_04`, with a matching `..._dark_...`
+folder — one pair per collection. Edit the paths for yours.
 
 ## Naming the files
 
@@ -80,6 +80,11 @@ cube.
 opens notebook 01's output for `raw_image`. Set them only to label a reflectance
 image that did not come from `raw_image`; notebook 02 warns if a value you set
 disagrees with that default.
+
+`roi_pickle` is both where notebook 02's viewer offers to save your ROIs — the
+Save and Load dialogs open there with that name filled in, and the parent
+directory is created if needed — and what its evaluation section re-opens.
+Accept the offered name and the two stay in step.
 
 ## Getting the full dataset
 

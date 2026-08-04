@@ -567,3 +567,35 @@ after 8.4. `docs/data.md` gains a *Naming the files* section replacing *Choosing
 which cube gets processed*, and the runbook's *config.yaml in brief* is rewritten
 around the five keys. Notebook 03 is marked optional in `config.yaml`, the
 runbook and `docs/data.md` as well as in its own title (8.3).
+
+### 8.7 The ROI viewer's dialogs open on `roi_pickle`
+
+Notebook 02 passed no `roi_fname`, so the viewer's Save and Load ROI dialogs
+opened in the working directory with no name filled in -- you saved wherever the
+dialog happened to land, then edited `roi_pickle` to match before Part 3 could
+read it back. It now passes the configured `roi_pickle`, so the Save dialog opens
+there with that name pre-filled and Part 3 re-opens exactly what you saved. The
+parent directory is created first (it may not exist in a fresh checkout), and a
+blank `roi_pickle` still falls back to the viewer's own default of the working
+directory.
+
+This is `upwins-hsi-preprocessing`'s notebook 01 pattern, where `roi_fname` is
+given the configured `cal_panel_rois` for the same reason: the cell that draws
+the ROIs and the cell that reads them back name one file, not two. (Its notebook
+03 passes a *directory* instead, since training-ROI pickles are named per
+species; the viewer accepts either.) The `roi_fname` parameter has been there in
+the vendored `hsi_viewer_ROI.py` all along -- this repo simply never used it.
+
+### 8.8 Placeholder paths simplified
+
+`config.yaml`'s example paths were the original research collections' real
+names -- `data/100104_Allied_3_7_2025_2015_06_04_18_33_04/...`,
+`data/4-10-2025/100124_HarrisMicro_.../raw_0_ref` -- which made the keys hard to
+read at a glance and hid which parts you are meant to change. They are now
+`data/my_collection/raw_0.hdr`, `data/my_collection_dark/raw_0.hdr`,
+`data/my_collection/ROIs.pkl` and `data/other_collection/raw_0_ref.img`, matching
+the companion's `data/my_collection/...` convention. `docs/data.md`'s suggested
+layout uses the same names and now says what a real Headwall collection folder
+looks like, so that naming is documented rather than merely implied by a
+placeholder. The preserved 8-21-2025 Baccharis block at the foot of `config.yaml`
+keeps its real paths -- it is a record, not an example.

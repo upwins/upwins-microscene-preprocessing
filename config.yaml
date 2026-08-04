@@ -26,14 +26,14 @@ paths:
   # image and lives in its own folder. One dark frame per collection: it
   # records that session's sensor offset.
   # ------------------------------------------------------------------------
-  raw_image_hdr:   data/100104_Allied_3_7_2025_2015_06_04_18_33_04/raw_0_or.hdr
+  raw_image_hdr:   data/my_collection/raw_0.hdr
   raw_image:
-  dark_image_hdr:  data/100101_Allied_3_7_2025_dark_2015_06_04_18_03_15/raw_0_or.hdr
+  dark_image_hdr:  data/my_collection_dark/raw_0.hdr
   dark_image:
 
   # The PNG quicklook the Headwall software writes with the image. Notebook 01
   # draws the crop box on it -- figure only, it never reaches the conversion.
-  preview_png:     data/100104_Allied_3_7_2025_2015_06_04_18_33_04/raw_0_or.png
+  preview_png:     data/my_collection/raw_0.png
 
   # ------------------------------------------------------------------------
   # NOTEBOOK 02 -- draw and save labeled ROIs on a reflectance image.
@@ -46,9 +46,10 @@ paths:
   roi_image:
   roi_image_hdr:
 
-  # The ROI file notebook 02's evaluation section re-opens. (The viewer itself
-  # prompts for a save location when you save ROIs.)
-  roi_pickle:      data/pkl/ROIs_4-25_Ilex_vom.pkl
+  # Where notebook 02 saves ROIs and reads them back: the viewer's Save/Load
+  # dialogs open here with this name pre-filled, and Part 3 re-opens it. The
+  # parent directory is created if it does not exist.
+  roi_pickle:      data/my_collection/ROIs.pkl
 
   # ------------------------------------------------------------------------
   # NOTEBOOK 03 (optional) -- ROI spectra, PCA/LDA and Mahalanobis separability.
@@ -58,9 +59,9 @@ paths:
   # rather than silently re-pointing notebook 03. To analyze the ROIs you just
   # drew, set these to the image and pickle notebook 02 used.
   # ------------------------------------------------------------------------
-  analysis_image:      data/4-10-2025/100124_HarrisMicro_20250410_2015_06_04_17_52_31/raw_0_ref
-  analysis_image_hdr:  data/4-10-2025/100124_HarrisMicro_20250410_2015_06_04_17_52_31/raw_0_ref.hdr
-  analysis_roi_pickle: data/pkl/ROIs_4-10_Chas_lat.pkl
+  analysis_image:      data/other_collection/raw_0_ref.img
+  analysis_image_hdr:  data/other_collection/raw_0_ref.hdr
+  analysis_roi_pickle: data/other_collection/ROIs.pkl
 
 display:
   # Percentile stretch for rendering an RGB image from a cube, and the stretch
@@ -77,7 +78,10 @@ analysis:
   lda_subset: ['Soli_sem', 'Soil', 'Background']
 
 # ==========================================================================
-# Second-collection example -- 8-21-2025 Baccharis.
+# Real-collection example -- 8-21-2025 Baccharis.
+#
+# The placeholders above are generic; a real Headwall collection looks like the
+# paths below (the software names the folder, not you).
 #
 # research_UPWINS_Microscene carried a second copy of notebook 1 that differed
 # only in these tuning values (see AUDIT_HANDOFF.md, A5/D8). The duplicate is

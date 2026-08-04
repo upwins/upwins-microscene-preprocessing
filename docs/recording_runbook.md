@@ -81,7 +81,7 @@ notebook 01's crop and white-reference bounds (below). On camera, point out:
 | Section | Say / show |
 |---|---|
 | Open the reflectance image | The product from Part 1, opened by default — the `roi_image` keys stay blank. Show that nothing had to be copied over. |
-| **Draw labeled ROIs** *(interactive)* | The heart of this video. Draw regions on each species, **naming them with the library convention** (e.g. `Soli_sem`), plus soil and background. Save to a `.pkl` under `data/`. |
+| **Draw labeled ROIs** *(interactive)* | The heart of this video. Draw regions on each species, **naming them with the library convention** (e.g. `Soli_sem`), plus soil and background. The Save dialog opens pre-filled with `roi_pickle` — accept it and Part 3 re-opens the same file. |
 | Class-probabilities image | Select by clicking the `Name` cell above the ROI names — not the full rows — then `ROI ClassProbs`. |
 | Re-open and check | Show the per-class masks and the color overlay. A mask that has crept onto background is the most common labeling mistake, and it is much cheaper to catch here. |
 
