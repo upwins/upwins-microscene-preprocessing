@@ -1,8 +1,11 @@
 # ==========================================================================
 # Configuration for the UPWINS microscene preprocessing project.
-# Edit paths/parameters here rather than in the notebooks. Paths are relative
-# to the repo root; the notebooks resolve them from there (so Jupyter can be
-# launched from either the repo root or the notebooks/ folder).
+# Edit paths/parameters here rather than in the notebooks -- with one deliberate
+# exception, notebook 01's crop and white-reference bounds, which are tuned by
+# eye against a figure and so live in the notebook cell that draws it (see the
+# note under NOTEBOOK 01 below). Paths are relative to the repo root; the
+# notebooks resolve them from there (so Jupyter can be launched from either the
+# repo root or the notebooks/ folder).
 #
 # No imagery, dark frames or ROI pickles ship in this repo -- you supply them.
 # The paths below are placeholders pointing under data/ (gitignored); edit them
@@ -38,6 +41,13 @@ paths:
   # in image_dir.
   preview_png:
 
+  # NOTE: the crop bounds and the white-reference rows are NOT configured here.
+  # They are found by eye -- edit the numbers, re-run the cell, look at where the
+  # lines fell, repeat -- so they live in the notebook 01 cells that draw them
+  # (`crop_rows` / `crop_cols` in Part 2, `white_ref_rows` in Part 4), marked
+  # `TUNE THESE`. Round-tripping to this file between every attempt was the
+  # thing that made that loop tedious.
+
   # ------------------------------------------------------------------------
   # NOTEBOOK 02 -- draw and save labeled ROIs on a reflectance image.
   #
@@ -63,20 +73,6 @@ paths:
   analysis_image_hdr:  data/4-10-2025/100124_HarrisMicro_20250410_2015_06_04_17_52_31/raw_0_ref.hdr
   analysis_roi_pickle: data/pkl/ROIs_4-10_Chas_lat.pkl
 
-crop:
-  # Notebook 01. Rows and columns of the RAW cube to keep. Choose them so that
-  # the upper (or lower) portion of the crop is the white reference square, and
-  # so that the square extends the full width of the crop.
-  # Notebook 01 previews these as a red box on preview_png before using them.
-  crop_rows: [1, 1999]
-  crop_cols: [95, 600]
-
-white_reference:
-  # Notebook 01. Rows of the CROPPED image (not the raw cube) that contain the
-  # white reference square. Notebook 01 checks that these lie inside the crop
-  # above and raises naming this key if they do not.
-  white_ref_rows: [0, 530]
-
 display:
   # Percentile stretch applied when rendering an RGB image from a cube.
   stretch: [2, 98]
@@ -97,12 +93,16 @@ analysis:
 # research_UPWINS_Microscene carried a second copy of notebook 1 whose only
 # differences were the tuning literals for this collection. That duplicate is
 # not carried over (see AUDIT_HANDOFF.md, A5/D8); its values are preserved here
-# verbatim so the collection stays reproducible. To use it, move these five
-# values into the live keys above.
+# verbatim so the collection stays reproducible. All five are kept together here
+# even though only the first two are config keys -- splitting the record across
+# two files would make it easy to use half of it.
+#
+# To process this collection: put the first two in the live keys above, and the
+# last three in notebook 01's `TUNE THESE` cells (Parts 2 and 4).
 #
 #   image_dir:       data/8-21-2025/100157_Allied_20250821_Baccharis_2015_06_04_17_51_49
 #   dark_dir:        data/8-21-2025/100156_Allied_20250821_dark_2015_06_04_17_48_03
-#   crop_rows:       [1, 1100]
-#   crop_cols:       [145, 437]
-#   white_ref_rows:  [0, 300]
+#   crop_rows:       [1, 1100]        # notebook 01, Part 2
+#   crop_cols:       [145, 437]       # notebook 01, Part 2
+#   white_ref_rows:  [0, 300]         # notebook 01, Part 4
 # ==========================================================================

@@ -19,10 +19,12 @@ Per data collection:
   collection:** it records that session's sensor offset, so reusing another
   collection's dark frame silently biases every pixel.
 - **A white reference panel in the scene** — not a file, but a requirement on the
-  imagery itself. The crop you configure must have the panel at its top (or
+  imagery itself. The crop you choose must have the panel at its top (or
   bottom), spanning the **full width** of the crop, because the white reference
   is resolved per column. Notebook 01 draws the crop box on the quicklook so you
-  can check this by eye; nothing in `config.yaml` can check it for you.
+  can check this by eye; no automated check can do it for you, which is why the
+  crop bounds are tuned in the notebook cell that draws them rather than set in
+  `config.yaml`.
 - **ROI pickles** — produced by notebook 02 and read back by notebooks 02 and 03.
   They deserialize to `hsiViewer.hsi_viewer_ROI.ROIs_class`, which is why
   `hsiViewer` is installed under exactly that import name here and in

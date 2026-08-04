@@ -6,8 +6,9 @@ Turn raw microscene hyperspectral imagery into labeled ROI spectra for the
 1. **Convert to reflectance** — crop the cube, average a dark frame and an
    in-scene white reference panel, and divide → reflectance.
 2. **Create ROIs** — draw and save labeled regions on the reflectance image.
-3. **Analyze ROIs** — class mean spectra, PCA/LDA scatterplots, and Mahalanobis
-   separability.
+3. **Analyze ROIs** *(optional)* — class mean spectra, PCA/LDA scatterplots, and
+   Mahalanobis separability. A diagnostic on the ROIs from step 2; it writes
+   nothing, and the classifier hand-off does not depend on it.
 
 Companion repos: **`upwins-hsi-preprocessing`** (the same pipeline for airborne
 imagery, calibrated from in-scene tarps) and **`upwins-veg-classifier`**
@@ -28,12 +29,14 @@ jupyter lab                                           # launch from the repo roo
 |----------|--------------|
 | `notebooks/01_convert_to_reflectance.ipynb` | Dark frame + white-reference panel → reflectance. |
 | `notebooks/02_create_rois.ipynb` | Draw and save labeled ROIs on a reflectance image. |
-| `notebooks/03_roi_analysis.ipynb` | ROI spectra, PCA/LDA scatterplots, Mahalanobis separability. |
+| `notebooks/03_roi_analysis.ipynb` | *(optional)* ROI spectra, PCA/LDA scatterplots, Mahalanobis separability. |
 
 ## Layout
 
 ```
-config.yaml              All paths and parameters live here.
+config.yaml              Paths and settings. (Exception: notebook 01's crop and
+                         white-reference bounds are tuned in the notebook cells
+                         that draw them -- see that notebook's intro.)
 notebooks/               The three deliverable notebooks (run in order).
 src/upwins_microscene/   Importable support code (installed via `pip install -e .`).
 src/hsiViewer/           Interactive PyQt viewer + ROI tools. Import path kept as `hsiViewer`
@@ -47,8 +50,8 @@ AUDIT_HANDOFF.md         What was cleaned up, what was declined, what was verifi
 ## Data
 
 **Nothing ships in this repo** — no imagery, no dark frames, no ROI pickles. You
-supply your own, so the notebooks do not run from a bare clone. All paths and
-parameters are in `config.yaml`; point the image pairs and directories at your
+supply your own, so the notebooks do not run from a bare clone. Paths and
+settings are in `config.yaml`; point the image pairs and directories at your
 data (the placeholders sit under `data/`, which is gitignored). See
 `docs/data.md` for the expected layout and `docs/recording_runbook.md` for the
 tutorial guide.

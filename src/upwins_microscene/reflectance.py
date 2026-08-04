@@ -31,41 +31,42 @@ import numpy as np
 
 
 def check_geometry(raw_shape, crop_rows, crop_cols, white_ref_rows):
-    """Raise if the configured crop and white-reference bounds do not fit.
+    """Raise if the crop and white-reference bounds do not fit.
 
     A bad crop otherwise yields a silently wrong calibration: the white
     reference is read from whatever rows happen to land at those indices. Every
-    message names the `config.yaml` key at fault.
+    message names the variable at fault and the notebook 01 cell that sets it
+    (the bounds are tuned by eye there, not configured in `config.yaml`).
 
     `raw_shape` is the shape of the **uncropped** cube. `crop_rows`/`crop_cols`
     index that cube; `white_ref_rows` indexes the **cropped** one.
 
     Note what is *not* checked: that the white reference panel physically spans
     the full width of the crop. That is a property of the imagery, not of the
-    configured bounds, so nothing in `config.yaml` can be compared against it --
-    it stays a thing to confirm by eye on the preview figure.
+    bounds themselves, so there is nothing to compare it against -- it stays a
+    thing to confirm by eye on the preview figure.
     """
     n_rows, n_cols = raw_shape[0], raw_shape[1]
 
     if not 0 <= crop_rows[0] < crop_rows[1] <= n_rows:
         raise ValueError(
-            f"config.yaml crop.crop_rows = {list(crop_rows)} does not fit the image, "
+            f"crop_rows = {list(crop_rows)} (notebook 01, Part 2) does not fit the image, "
             f"which has {n_rows} rows. Needs 0 <= first < second <= {n_rows}.")
     if not 0 <= crop_cols[0] < crop_cols[1] <= n_cols:
         raise ValueError(
-            f"config.yaml crop.crop_cols = {list(crop_cols)} does not fit the image, "
+            f"crop_cols = {list(crop_cols)} (notebook 01, Part 2) does not fit the image, "
             f"which has {n_cols} columns. Needs 0 <= first < second <= {n_cols}.")
 
     n_cropped_rows = crop_rows[1] - crop_rows[0]
     if white_ref_rows[0] >= white_ref_rows[1]:
         raise ValueError(
-            f"config.yaml white_reference.white_ref_rows = {list(white_ref_rows)} is "
+            f"white_ref_rows = {list(white_ref_rows)} (notebook 01, Part 4) is "
             f"empty or reversed: the first row must be less than the second.")
     if not 0 <= white_ref_rows[0] < white_ref_rows[1] <= n_cropped_rows:
         raise ValueError(
-            f"config.yaml white_reference.white_ref_rows = {list(white_ref_rows)} lies "
+            f"white_ref_rows = {list(white_ref_rows)} (notebook 01, Part 4) lies "
             f"outside the cropped image, which has {n_cropped_rows} rows "
-            f"(crop.crop_rows = {list(crop_rows)}). white_ref_rows indexes the CROPPED "
+            f"(crop_rows = {list(crop_rows)}). white_ref_rows indexes the CROPPED "
             f"image, not the raw one.")
 
 

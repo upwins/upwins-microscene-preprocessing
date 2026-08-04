@@ -22,15 +22,15 @@ the gotchas.
 ## 0. Before you hit record
 
 - [ ] `pip install -r requirements.txt && pip install -e .` in a clean env (or open the devcontainer). PyQt5 + pyqtgraph must work — you need a desktop/display session for the viewer.
-- [ ] Set `config.yaml` for your **real** collection (see *config.yaml in brief* below): `image_dir`, `dark_dir`, the crop bounds and the white-reference rows.
+- [ ] Set `config.yaml` for your **real** collection (see *config.yaml in brief* below): `image_dir`, `dark_dir`.
 - [ ] Confirm the data is reachable: a raw microscene cube with the white panel in frame, its `.png` quicklook, and the matching dark frame.
-- [ ] Have a **known-good crop** ready. Finding one on camera is slow; find it beforehand and narrate why it is right.
+- [ ] Have a **known-good crop and white-reference rows** ready (notebook 01, the `TUNE THESE` cells in Parts 2 and 4). Finding them on camera is slow; find them beforehand and narrate why they are right — then, on camera, deliberately nudge one number and re-run to show the edit-and-look loop, which is the point of their being in the notebook.
 - [ ] `jupyter lab` — with the editable install above, imports (`from upwins_microscene import ...` / `from hsiViewer import ...`) resolve whether you launch from the repo root or from `notebooks/`. Restart kernels so cell numbers are clean.
 
 ### config.yaml in brief (worth narrating)
 
-All paths and parameters live in `config.yaml` — you edit this, never the
-notebook code. On camera, point out:
+Paths and settings live in `config.yaml` — with one deliberate exception,
+notebook 01's crop and white-reference bounds (below). On camera, point out:
 
 - **`image_dir` / `dark_dir`.** The collection and the dark frame taken with the
   lens cap on immediately before it. One dark frame per collection.
@@ -38,9 +38,13 @@ notebook code. On camera, point out:
   blank mean "take the alphabetically first candidate and print them all". Set
   them whenever a directory holds more than one cube — good moment to say why
   that matters.
-- **`crop_rows` / `crop_cols` and `white_ref_rows`.** The crop indexes the raw
-  cube; the white-reference rows index the **cropped** image. Notebook 01 raises
-  naming the key if they do not fit.
+- **`crop_rows` / `crop_cols` and `white_ref_rows` are *not* here.** They are in
+  notebook 01 itself, at the top of the cells that draw them (Parts 2 and 4),
+  marked `TUNE THESE`. Worth a sentence on camera: everything else is set once
+  per collection, but these you find by eye — edit, re-run, look at where the
+  lines fell, repeat — and that loop should not detour through a config file.
+  The crop indexes the raw cube; the white-reference rows index the **cropped**
+  image. Notebook 01 raises naming the variable if they do not fit.
 - **Notebook 02's and 03's keys are separate** (`roi_image` vs `analysis_image`)
   so the two can point at different collections. Set them the same to analyze
   the ROIs you just drew.
@@ -54,9 +58,9 @@ notebook code. On camera, point out:
 | Section | Say / show |
 |---|---|
 | Find the files in the collection | A collection is a cube, a quicklook, and a dark frame in its own folder. Show the printed candidate list. |
-| **Choose the crop** | The single most important manual step: the white panel must be at the top (or bottom) and span the **full width** of the crop. Show the red box on the quicklook. |
-| Load the cubes, plot the raw means | The raw signal is counts, not reflectance — point at the illumination shape. |
-| Extract the white reference | Show the blue lines marking the panel, then the panel on its own. A shadow or a leaf over the panel biases the column beneath it. |
+| **Choose the crop** | The single most important manual step: the white panel must be at the top (or bottom) and span the **full width** of the crop. Show the red box on the quicklook, edit `crop_rows` / `crop_cols` in the cell, re-run, show the box move. |
+| Load the cubes, plot the raw means | The raw signal is counts, not reflectance — point at the illumination shape. Note that this is the one slow cell: the tuning below re-crops what it loaded. |
+| **Mark the white reference** | Set `white_ref_rows` in the cell — these index the **cropped** image, not the raw cube. Show the blue lines landing on the panel, then the panel on its own. A shadow or a leaf over the panel biases the column beneath it. |
 | The focal-plane-array image | Vertical banding here is column-to-column sensor response — exactly what the per-column conversion removes. |
 | **Convert to reflectance** | `(counts − dark) / (white − dark)`. A pixel as bright as the panel comes out at ~1.0. Mention that the conversion reports `inf`/`NaN` rather than hiding them, and repairs nothing. |
 | Check the mean reflectance | The white-reference mean should sit flat at ~1.0. This is the sanity check. |
