@@ -599,3 +599,29 @@ layout uses the same names and now says what a real Headwall collection folder
 looks like, so that naming is documented rather than merely implied by a
 placeholder. The preserved 8-21-2025 Baccharis block at the foot of `config.yaml`
 keeps its real paths -- it is a record, not an example.
+
+### 8.9 Kernel metadata: `language_info.version` stripped
+
+All three notebooks carried `metadata.language_info.version: "3.12.9"` -- the
+Python patch level of whichever machine last saved them, written automatically by
+Jupyter. It pinned nothing and was not true of any other machine: the devcontainer
+builds on `python:3.12-bookworm`, whose patch differs, so the field was a standing
+source of one-line diffs and of the impression that 3.12.9 was required.
+
+It is removed from all three; the rest of `language_info` and the `kernelspec`
+stay. All three notebooks' `metadata` blocks are now byte-identical to
+`upwins-hsi-preprocessing`'s, which had already been cleaned this way -- so this
+closes the gap C10 left rather than opening a new convention. (For the record,
+`upwins-veg-classifier` still carries `version: "3.12.3"` in notebooks 01 and 02;
+that is that repo's to fix.)
+
+Re-checked at the same time, and clean in all three: no per-cell metadata, no
+execution counts, no outputs.
+
+### 8.10 Notebook 02's Part 3 marked optional
+
+Part 3 re-opens the ROI pickle Part 2 just saved and draws the class masks back
+onto the image. It writes nothing -- the `.pkl` from Part 2 is the deliverable and
+what `upwins-veg-classifier` consumes -- so it is a check, not a step, and now
+says so in its heading and in the notebook's intro. The runbook's Part 2 table
+marks the same row optional. Same treatment as notebook 03 (8.3), one level down.
