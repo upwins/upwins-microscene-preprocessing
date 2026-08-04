@@ -10,12 +10,14 @@ at your files (under `data/`, or wherever you keep them).
 Per data collection:
 
 - **The raw microscene cube** — an ENVI pair (a data file with no extension, plus
-  its `.hdr`) whose header carries the band centers. It lives in the collection
-  directory that `config.yaml`'s `image_dir` points at, alongside the `.png`
-  quicklook the Headwall software writes when the image is captured.
+  its `.hdr`) whose header carries the band centers. `config.yaml`'s
+  `raw_image_hdr` names its header.
+- **The `.png` quicklook** the Headwall software writes when the image is
+  captured (`preview_png`). Notebook 01 draws the crop box on it; it never
+  reaches the conversion.
 - **A dark frame** — a cube acquired with the lens cap on, immediately before the
-  collection, in its own directory (`dark_dir`). It is averaged over every row
-  and column and subtracted before the conversion. **One dark frame per
+  collection, in its own directory (`dark_image_hdr`). It is averaged over every
+  row and column and subtracted before the conversion. **One dark frame per
   collection:** it records that session's sensor offset, so reusing another
   collection's dark frame silently biases every pixel.
 - **A white reference panel in the scene** — not a file, but a requirement on the
@@ -33,10 +35,10 @@ Per data collection:
 ## What the notebooks produce
 
 Notebook 01 writes the reflectance product next to the raw cube it converted, as
-the pair `<name>_ref.img` + `<name>_ref.hdr`. Notebook 02 opens that product
-(config keys `roi_image` / `roi_image_hdr`) and writes ROI `.pkl` files wherever
-you choose to save them in the viewer. Notebook 03 reads an image and an ROI
-pickle and produces figures only — it writes nothing.
+the pair `<name>_ref.img` + `<name>_ref.hdr`. Notebook 02 opens that product —
+by default, with no configuration — and writes ROI `.pkl` files wherever you
+choose to save them in the viewer. Notebook 03 is optional: it reads an image and
+an ROI pickle and produces figures only, writing nothing.
 
 The reflectance images and ROI pickles this repo produces feed the companion
 **`upwins-veg-classifier`** training notebook.
@@ -45,32 +47,39 @@ The reflectance images and ROI pickles this repo produces feed the companion
 
 ```
 data/                            External, gitignored -- you create this.
-├── <collection>/                     image_dir
-│   ├── raw_0_or / .hdr                   the raw microscene cube
-│   ├── raw_0_or.png                      quicklook, used for the crop preview
+├── <collection>/
+│   ├── raw_0_or / .hdr                   the raw cube        (raw_image_hdr)
+│   ├── raw_0_or.png                      quicklook           (preview_png)
 │   └── raw_0_or_ref.img / .hdr           written by notebook 01
-├── <collection>_dark/                dark_dir
-│   └── raw_0_or / .hdr                   the dark frame for that collection
+├── <collection>_dark/
+│   └── raw_0_or / .hdr                   the dark frame      (dark_image_hdr)
 └── pkl/
     └── ROIs_<date>_<species>.pkl     saved from notebook 02's viewer
 ```
 
 `config.yaml`'s placeholders follow the collection naming the original research
-data used (`100104_Allied_3_7_2025_...` and its `..._dark_...` companion); edit
-them for your collection names and paths.
+data used (`100104_Allied_3_7_2025_...` and its `..._dark_...` companion), with
+illustrative cube names inside them; edit both for your data.
 
-## Choosing which cube gets processed
+## Naming the files
 
-A collection directory can hold more than one `.hdr`. Leave `raw_image_hdr`,
-`dark_image_hdr` and `preview_png` blank and notebook 01 takes the
-alphabetically first candidate, printing every candidate it found with the
-chosen one marked. **Set them explicitly whenever a directory holds more than one
-cube** — otherwise which one you get is decided by sort order rather than by you.
+`config.yaml` names three files outright — `raw_image_hdr`, `dark_image_hdr` and
+`preview_png` — and there is no default for any of them. A collection directory
+can hold more than one cube, so which one gets processed is your decision and is
+recorded, rather than being settled by sort order. Notebook 01 lists everything
+of those types sitting alongside the files you named, so a second cube in the
+directory is visible rather than a surprise.
 
 `raw_image` / `dark_image` (without `_hdr`) name the data file of each pair. Leave
-them blank and the header's name minus `.hdr` is used, which is the usual case;
-set them when the data file has an extension of its own. The notebook asserts
-that the two halves of a pair name the same cube.
+them blank — the usual case — and the header's name minus `.hdr` is used; set one
+when the data file has an extension of its own, such as `raw_5.bin` paired with
+`raw_5.hdr`. The notebook asserts that the two halves of a pair name the same
+cube.
+
+`roi_image` / `roi_image_hdr` are different: **leave both blank** and notebook 02
+opens notebook 01's output for `raw_image`. Set them only to label a reflectance
+image that did not come from `raw_image`; notebook 02 warns if a value you set
+disagrees with that default.
 
 ## Getting the full dataset
 

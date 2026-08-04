@@ -22,7 +22,7 @@ the gotchas.
 ## 0. Before you hit record
 
 - [ ] `pip install -r requirements.txt && pip install -e .` in a clean env (or open the devcontainer). PyQt5 + pyqtgraph must work — you need a desktop/display session for the viewer.
-- [ ] Set `config.yaml` for your **real** collection (see *config.yaml in brief* below): `image_dir`, `dark_dir`.
+- [ ] Set `config.yaml` for your **real** collection (see *config.yaml in brief* below): `raw_image_hdr`, `dark_image_hdr`, `preview_png`.
 - [ ] Confirm the data is reachable: a raw microscene cube with the white panel in frame, its `.png` quicklook, and the matching dark frame.
 - [ ] Have a **known-good crop and white-reference rows** ready (notebook 01, the `TUNE THESE` cells in Parts 2 and 4). Finding them on camera is slow; find them beforehand and narrate why they are right — then, on camera, deliberately nudge one number and re-run to show the edit-and-look loop, which is the point of their being in the notebook.
 - [ ] `jupyter lab` — with the editable install above, imports (`from upwins_microscene import ...` / `from hsiViewer import ...`) resolve whether you launch from the repo root or from `notebooks/`. Restart kernels so cell numbers are clean.
@@ -32,12 +32,17 @@ the gotchas.
 Paths and settings live in `config.yaml` — with one deliberate exception,
 notebook 01's crop and white-reference bounds (below). On camera, point out:
 
-- **`image_dir` / `dark_dir`.** The collection and the dark frame taken with the
-  lens cap on immediately before it. One dark frame per collection.
-- **Blank image keys.** `raw_image_hdr`, `dark_image_hdr` and `preview_png` left
-  blank mean "take the alphabetically first candidate and print them all". Set
-  them whenever a directory holds more than one cube — good moment to say why
-  that matters.
+- **`raw_image_hdr` / `dark_image_hdr` / `preview_png`.** The three files a run
+  starts from: the cube, the dark frame taken with the lens cap on immediately
+  before it (one per collection), and the quicklook. You name each one — nothing
+  is guessed from the directory. Notebook 01's Part 1 lists what else is next to
+  them, which is the moment to point out that a collection folder often holds
+  more than one cube.
+- **`raw_image` / `dark_image` left blank** means "the header's name minus
+  `.hdr`", which is nearly always right. Worth ten seconds, not more.
+- **`roi_image` / `roi_image_hdr` left blank** means notebook 02 opens whatever
+  notebook 01 just wrote. Say this at the Part 1 → Part 2 hand-off: there is no
+  path to copy between the two notebooks.
 - **`crop_rows` / `crop_cols` and `white_ref_rows` are *not* here.** They are in
   notebook 01 itself, at the top of the cells that draw them (Parts 2 and 4),
   marked `TUNE THESE`. Worth a sentence on camera: everything else is set once
@@ -45,9 +50,9 @@ notebook 01's crop and white-reference bounds (below). On camera, point out:
   lines fell, repeat — and that loop should not detour through a config file.
   The crop indexes the raw cube; the white-reference rows index the **cropped**
   image. Notebook 01 raises naming the variable if they do not fit.
-- **Notebook 02's and 03's keys are separate** (`roi_image` vs `analysis_image`)
-  so the two can point at different collections. Set them the same to analyze
-  the ROIs you just drew.
+- **Notebook 03's keys are separate** (`analysis_image` vs `roi_image`) so the
+  two can point at different collections. Set them to notebook 02's image and
+  pickle to analyze the ROIs you just drew. Notebook 03 is optional — say so.
 - Paths are relative to the repo root and resolve whether you launch Jupyter from
   the repo root or `notebooks/`.
 
@@ -57,7 +62,7 @@ notebook 01's crop and white-reference bounds (below). On camera, point out:
 
 | Section | Say / show |
 |---|---|
-| Find the files in the collection | A collection is a cube, a quicklook, and a dark frame in its own folder. Show the printed candidate list. |
+| The files in the collection | A collection is a cube, a quicklook, and a dark frame in its own folder. `config.yaml` names them; the printed listing shows what else is alongside. |
 | **Choose the crop** | The single most important manual step: the white panel must be at the top (or bottom) and span the **full width** of the crop. Show the red box on the quicklook, edit `crop_rows` / `crop_cols` in the cell, re-run, show the box move. |
 | Load the cubes, plot the raw means | The raw signal is counts, not reflectance — point at the illumination shape. Note that this is the one slow cell: the tuning below re-crops what it loaded. |
 | **Mark the white reference** | Set `white_ref_rows` in the cell — these index the **cropped** image, not the raw cube. Show the blue lines landing on the panel, then the panel on its own. A shadow or a leaf over the panel biases the column beneath it. |
@@ -65,7 +70,7 @@ notebook 01's crop and white-reference bounds (below). On camera, point out:
 | **Convert to reflectance** | `(counts − dark) / (white − dark)`. A pixel as bright as the panel comes out at ~1.0. Mention that the conversion reports `inf`/`NaN` rather than hiding them, and repairs nothing. |
 | Check the mean reflectance | The white-reference mean should sit flat at ~1.0. This is the sanity check. |
 | *(optional)* open the reflectance cube in the viewer | Click a leaf: a few percent in blue/red, ~10–20% green peak, 40–60% NIR plateau. |
-| Save | `<name>_ref.img` + `<name>_ref.hdr` next to the raw cube — the hand-off to Part 2. |
+| Save | `<name>_ref.img` + `<name>_ref.hdr` next to the raw cube — the hand-off to Part 2, which opens it with no configuration. |
 
 **Expected result:** a `<name>_ref.img` / `.hdr` pair written beside the raw cube.
 
@@ -75,7 +80,7 @@ notebook 01's crop and white-reference bounds (below). On camera, point out:
 
 | Section | Say / show |
 |---|---|
-| Open the reflectance image | The product from Part 1 — point `roi_image` / `roi_image_hdr` at it. |
+| Open the reflectance image | The product from Part 1, opened by default — the `roi_image` keys stay blank. Show that nothing had to be copied over. |
 | **Draw labeled ROIs** *(interactive)* | The heart of this video. Draw regions on each species, **naming them with the library convention** (e.g. `Soli_sem`), plus soil and background. Save to a `.pkl` under `data/`. |
 | Class-probabilities image | Select by clicking the `Name` cell above the ROI names — not the full rows — then `ROI ClassProbs`. |
 | Re-open and check | Show the per-class masks and the color overlay. A mask that has crept onto background is the most common labeling mistake, and it is much cheaper to catch here. |
@@ -84,7 +89,11 @@ notebook 01's crop and white-reference bounds (below). On camera, point out:
 
 ---
 
-## 3. Part 3 — ROI analysis  →  `notebooks/03_roi_analysis.ipynb`
+## 3. Part 3 *(optional)* — ROI analysis  →  `notebooks/03_roi_analysis.ipynb`
+
+This notebook writes nothing; the hand-off to Video 2 is the ROI `.pkl` from
+Part 2. Cover it as the "are these ROIs any good" step, and feel free to keep it
+short if the video is running long.
 
 | Section | Say / show |
 |---|---|

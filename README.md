@@ -34,9 +34,9 @@ jupyter lab                                           # launch from the repo roo
 ## Layout
 
 ```
-config.yaml              Paths and settings. (Exception: notebook 01's crop and
-                         white-reference bounds are tuned in the notebook cells
-                         that draw them -- see that notebook's intro.)
+config.yaml              Paths and settings. Notebook 01's crop and white-reference
+                         bounds are the deliberate exception -- you tune those by eye
+                         in the notebook cells that draw them.
 notebooks/               The three deliverable notebooks (run in order).
 src/upwins_microscene/   Importable support code (installed via `pip install -e .`).
 src/hsiViewer/           Interactive PyQt viewer + ROI tools. Import path kept as `hsiViewer`
@@ -51,8 +51,8 @@ AUDIT_HANDOFF.md         What was cleaned up, what was declined, what was verifi
 
 **Nothing ships in this repo** — no imagery, no dark frames, no ROI pickles. You
 supply your own, so the notebooks do not run from a bare clone. Paths and
-settings are in `config.yaml`; point the image pairs and directories at your
-data (the placeholders sit under `data/`, which is gitignored). See
+settings are in `config.yaml`; name your raw cube, its dark frame and its
+quicklook there (the placeholders sit under `data/`, which is gitignored). See
 `docs/data.md` for the expected layout and `docs/recording_runbook.md` for the
 tutorial guide.
 

@@ -34,7 +34,7 @@ convention: **Blocking** = the repo could not be handed over as-is ·
 | A6 | No client-facing documentation | Blocking | ✅ **Resolved** — README, `docs/`, narration | 6 |
 | A7 | No devcontainer, and `.gitignore` prevents one | Blocking | ✅ **Resolved** | 0 |
 | B1 | `find_files()` writes to globals, not `self` | Correctness | ✅ **Resolved** | 4 |
-| B2 | Hardcoded list indices into the file search | Correctness | ✅ **Resolved** — config keys + printed candidates (D2) | 4 |
+| B2 | Hardcoded list indices into the file search | Correctness | ✅ **Resolved** — config keys + printed candidates (D2). Section 8.4 went further: the search no longer chooses anything, so there are no indices and no fallback | 4, 8 |
 | B3 | Data-loss bug in the ROI viewer (`loadROIs`) | Correctness | ✅ **Resolved** — companion's fixed copy imported (D1) | 1 |
 | B4 | Reflectance conversion — three open questions | Correctness | 🟡 **Partial by decision** — vectorized bit-identically; the per-band-dark/per-column-white mismatch, the unguarded ~0 denominator and the absence of clipping all **stand by decision 2**, flagged in `reflectance.py`. D6 adds a report that changes no value. | 4 |
 | B5 | Crop / white-reference geometry assumed, never checked | Correctness | 🟡 **Partial by design** — the three checkable bounds now raise; **the full-width panel span is not asserted** (not derivable from the bounds, per D5) and is documented instead. | 5 |
@@ -159,7 +159,7 @@ notebooks/
                                     separability -- writes nothing (8.3)
 src/upwins_microscene/
   __init__.py
-  file_search.py              the file_names class, fixed (B1/B2)
+  file_search.py              the collection listing (B1) + the ENVI naming rules
   display.py                  make_rgb, ROI overlay, mask grid
   reflectance.py              the conversion + the geometry guards (B4/B5)
   roi_stats.py                class means, whitening, LDA, Mahalanobis (B8)
@@ -203,7 +203,7 @@ than left to be noticed.
 | A6 | No client-facing documentation | ✅ **Resolved.** README, `docs/data.md`, `docs/recording_runbook.md`, and narration above every code cell. |
 | A7 | No devcontainer, `.gitignore` blocks one | ✅ **Resolved.** `.devcontainer/` ships and `.gitignore` says in a comment why it is not ignored. |
 | B1 | `find_files()` writes to globals | ✅ **Resolved** in `file_search.py`; a second instance no longer extends the first's lists, and `find_files()` is idempotent. |
-| B2 | Hardcoded list indices into the file search | ✅ **Resolved** by `file_search.select` (D2). |
+| B2 | Hardcoded list indices into the file search | ✅ **Resolved** by `file_search.select` (D2), and then more simply by 8.4: `config.yaml` names each file outright, `select` is gone, and the directory listing is orientation that chooses nothing. |
 | B3 | `loadROIs` data-loss bug | ✅ **Resolved** by importing the companion's `hsiViewer` (D1); verified at line 523. |
 | B4 | Reflectance conversion | 🟡 **Partial by decision.** Vectorized only (decision 2, section 6d) and bit-identical; the three sub-questions are flagged in `reflectance.py`'s docstring, not fixed. |
 | B5 | Crop/white-reference geometry unchecked | 🟡 **Partial by design.** `reflectance.check_geometry` covers the three checkable bounds (D5); the full-width span is not derivable from the bounds -- see section 4. Its messages name the notebook variable and cell since 8.1. |
@@ -235,7 +235,7 @@ partial, deferred or open.
 | # | Change | As implemented |
 |---|---|---|
 | D1 | `hsiViewer.loadROIs` fix | `src/hsiViewer/` taken wholesale from `upwins-hsi-preprocessing` @ `ca90b2f`; not hand-patched. Verified after copying that `hsi_viewer_ROI.py:523` stores the loaded mask (section 1). |
-| D2 | Which cube gets processed | `file_search.select`: explicit `config.yaml` key wins; blank falls back to `sorted(candidates)[0]` and prints every candidate with the chosen one marked. Applied to `raw_image_hdr`, `dark_image_hdr` and `preview_png`. **The `preview_png` default shifts from positional index 1 to `sorted()[0]`**, so the crop-preview figure may show a different PNG; it never reaches the conversion. `fname_hres_jpg` and the `.jpg` search are dropped as dead. The `'None'` sentinel is gone: a missing file raises `FileNotFoundError` naming the key and the directory searched. |
+| D2 | Which cube gets processed | **Superseded by 8.4**, which removes the fallback entirely: `raw_image_hdr`, `dark_image_hdr` and `preview_png` are named in `config.yaml` and blank is an error naming the key. As implemented in phase 4, `file_search.select` let an explicit key win and fell back to `sorted(candidates)[0]`, printing every candidate with the chosen one marked. Still true from that row: `fname_hres_jpg` and the `.jpg` search are dropped as dead, and the `'None'` sentinel is gone. |
 | D3 | nb 3's normalized-spectra figure | The mean line, title and grid calls moved inside the `for name in roi_names:` loop, mirroring the cell above. Values unchanged; only which are drawn and on which axes. |
 | D4 | The `_ref` filename | `<name>_ref` -> `<name>_ref.img` (+ `.hdr`), by dropping `ext=''` so `spectral`'s default applies. Pixel values bit-identical, still float32. |
 | D5 | Crop / white-reference geometry asserts | `reflectance.check_geometry` **raises** (does not warn) and names the offending variable and the notebook 01 cell that sets it (it named a `config.yaml` key until 8.1). Checks: crop bounds inside the raw cube, `white_ref_rows` inside the cropped row range, and `white_ref_rows[0] < white_ref_rows[1]`. The full-width span is **not** asserted, per D5 -- see section 4. |
@@ -497,3 +497,73 @@ paragraph saying why: the notebook writes nothing, every cell produces a figure,
 and the hand-off to `upwins-veg-classifier` is the ROI `.pkl` that notebook 02
 already saved. It answers "are these ROIs any good" before you spend time
 training on them. The README's step list and notebook table say the same.
+
+### 8.4 Five explicit file keys; no directory search
+
+**What changed.** `image_dir` and `dark_dir` are gone from `config.yaml`.
+Notebook 01 now works from five keys, three of which you set:
+
+```yaml
+  raw_image_hdr:   .../raw_0_or.hdr      # required
+  raw_image:                             # blank => raw_image_hdr minus '.hdr'
+  dark_image_hdr:  .../raw_0_or.hdr      # required
+  dark_image:                            # blank => dark_image_hdr minus '.hdr'
+  preview_png:     .../raw_0_or.png      # required
+```
+
+A blank required key raises naming it, rather than being filled in from sort
+order. `file_search.select` -- the blank-key fallback that printed candidates and
+took `sorted()[0]` -- is deleted; nothing calls it.
+
+**Why.** This is how `upwins-hsi-preprocessing` works, and the rule it removes
+was only ever defending against ambiguity the search itself created. Naming the
+file removes the ambiguity instead of managing it, and records which cube was
+processed rather than letting sort order decide. B2's original bug was
+`fnames.png[1]` / `fnames.hdr[0]` -- hardcoded indices into exactly this search.
+
+**What was kept.** The orientation listing. `file_names` still lists every
+`.png`/`.hdr` sitting alongside the configured files, so a collection folder
+holding three cubes is visible rather than a surprise -- it just derives the two
+directories from `os.path.dirname()` of the configured headers instead of from
+config keys, and chooses nothing. Notebook 01's Part 1 keeps that beat.
+
+**One divergence from the companion, deliberate:** blank `raw_image` /
+`dark_image` still derive from the header name. That is a within-pair naming
+convention, not a which-cube decision -- `same_cube` asserts the two halves
+agree -- and it halves the typing on the long Headwall paths. The companion
+spells both halves out.
+
+### 8.5 Notebook 02 opens notebook 01's output by default
+
+`roi_image` / `roi_image_hdr` left blank now mean "the reflectance pair notebook
+01 wrote for `raw_image`", derived with `file_search.reflectance_paths` -- the
+same mechanism, and the same shape of config comment, as
+`upwins-hsi-preprocessing`'s `reflectance_image` keys. Set them only to label an
+image that did not come from `raw_image`; a set value that disagrees with the
+default **warns** rather than silently opening a different cube. This is 8.4's
+payoff: with `raw_image` an explicit key, the default is derivable in one line
+instead of re-running a directory search inside notebook 02.
+
+Two cases the companion does not have to handle, both covered: `raw_image` may
+itself be blank (derive from `raw_image_hdr` first), and notebook 02 may be run
+standalone on a supplied reflectance image with no `raw_image_hdr` set at all
+(then both `roi_image` keys are required, and the error says so). The `same_cube`
+assert notebook 01 has on its pairs is now on this pair too, which notebook 02
+previously lacked.
+
+**Verified** for 8.4/8.5, against a synthetic collection directory: the listing
+finds a second cube; the pairs resolve and assert; blank `roi_image` keys give
+notebook 01's product; explicit keys matching the default warn **not at all**;
+explicit keys naming a different cube warn once; a `.bin` data file still yields
+`raw_0_or_ref.img`; the standalone case resolves; blank-everything raises the
+error naming both options; and a mismatched pair trips the assert.
+
+### 8.6 Comment and prose cleanup
+
+`config.yaml` was rewritten end to end: the same content, roughly a third
+shorter, with the per-key commentary cut back to what actually changes a
+decision. `file_search.py`'s module docstring now describes what the module does
+after 8.4. `docs/data.md` gains a *Naming the files* section replacing *Choosing
+which cube gets processed*, and the runbook's *config.yaml in brief* is rewritten
+around the five keys. Notebook 03 is marked optional in `config.yaml`, the
+runbook and `docs/data.md` as well as in its own title (8.3).

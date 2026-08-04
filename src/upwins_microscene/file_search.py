@@ -1,4 +1,4 @@
-"""Locate the files that make up a microscene collection.
+"""The files that make up a microscene collection.
 
 A collection directory holds the raw hyperspectral cube (an ENVI ``.hdr`` header
 plus its data file) and usually a ``.png`` quicklook written by the Headwall
@@ -6,8 +6,9 @@ software when the image was captured. The dark frame -- an image acquired with
 the lens cap on, immediately before the collection -- lives in its own directory
 and is subtracted before the reflectance conversion.
 
-`file_names` finds the candidates; `select` decides which one to use, from
-`config.yaml` where you have said so and from sort order where you have not.
+`config.yaml` names the files to use; `file_names` lists what else is sitting
+alongside them, so a directory holding more than one cube is visible rather than
+a surprise. The rest of the module is the ENVI naming rules the notebooks share.
 """
 import os
 
@@ -24,8 +25,9 @@ class file_names:
 
     Every list holds absolute paths and is empty when nothing of that type is
     present. (The version of this class in the research repo appended the string
-    ``'None'`` instead, which surfaced much later as ``FileNotFoundError: 'None'``;
-    `select` raises immediately instead, naming the directory it searched.)
+    ``'None'`` instead, which surfaced much later as ``FileNotFoundError: 'None'``.)
+
+    This is orientation only -- it reports what is there and chooses nothing.
     """
 
     def __init__(self, dir, dir_dark):
@@ -61,39 +63,6 @@ class file_names:
                 print('    (none found)')
             for fname in found:
                 print('    ' + fname)
-
-
-def select(candidates, configured, key, kind, directory):
-    """Return the one file to use, and say out loud which one that is.
-
-    `configured` is the value of `config.yaml`'s `key`. When it is set, it wins.
-    When it is blank, the alphabetically first candidate is used and every
-    candidate is printed with the chosen one marked -- so a directory holding
-    more than one cube never silently decides for you.
-
-    Raises `FileNotFoundError` naming `directory` (or `key`) rather than letting
-    a missing file surface later as a confusing open() failure.
-    """
-    if configured:
-        if not os.path.exists(configured):
-            raise FileNotFoundError(
-                f"config.yaml key '{key}' points at {configured!r}, which does not exist.")
-        print(f"{kind}: {configured}   (config.yaml key '{key}')")
-        return configured
-
-    if not candidates:
-        raise FileNotFoundError(
-            f"No {kind} found in {directory!r}. Either point that directory at a "
-            f"collection that contains one, or set config.yaml key '{key}' to the "
-            f"file you want.")
-
-    ordered = sorted(candidates)
-    chosen = ordered[0]
-    print(f"{kind}: config.yaml key '{key}' is blank, so the first of "
-          f"{len(ordered)} candidate(s) in {directory} is used:")
-    for candidate in ordered:
-        print(('  --> ' if candidate == chosen else '      ') + candidate)
-    return chosen
 
 
 # ENVI stores a cube as a data file plus a text header. The data file may carry

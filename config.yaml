@@ -1,108 +1,94 @@
 # ==========================================================================
 # Configuration for the UPWINS microscene preprocessing project.
-# Edit paths/parameters here rather than in the notebooks -- with one deliberate
-# exception, notebook 01's crop and white-reference bounds, which are tuned by
-# eye against a figure and so live in the notebook cell that draws it (see the
-# note under NOTEBOOK 01 below). Paths are relative to the repo root; the
-# notebooks resolve them from there (so Jupyter can be launched from either the
-# repo root or the notebooks/ folder).
 #
-# No imagery, dark frames or ROI pickles ship in this repo -- you supply them.
-# The paths below are placeholders pointing under data/ (gitignored); edit them
-# for your collection, or point them at wherever you keep your data.
+# Paths are relative to the repo root and resolve whether Jupyter is launched
+# from the repo root or from notebooks/. Nothing ships in this repo -- no
+# imagery, no dark frames, no ROI pickles -- so every path below is a
+# placeholder under data/ (gitignored). Edit them for your collection.
+#
+# One set of numbers is deliberately NOT here: notebook 01's crop bounds and
+# white-reference rows. You find those by eye -- edit a number, re-run the cell,
+# look at where the line fell -- so they live in the notebook 01 cells that draw
+# them, marked `TUNE THESE` (Parts 2 and 4).
 # ==========================================================================
 
 paths:
   # ------------------------------------------------------------------------
-  # NOTEBOOK 01 -- convert a raw microscene cube to reflectance.
+  # NOTEBOOK 01 -- raw cube + dark frame -> reflectance.
   #
-  # The two directories below are the collection and its dark frame. A dark
-  # frame is acquired with the lens cap on, immediately before the image, and
-  # lives in its own folder.
+  # An ENVI cube is a pair: a header and the data file beside it. Name the
+  # header; leave the data file blank and the header's name minus '.hdr' is
+  # used, which is the usual case. Set it only when the data file carries an
+  # extension of its own -- raw_5.bin paired with raw_5.hdr. The notebook
+  # asserts that the two halves of a pair name the same cube.
+  #
+  # The dark frame is acquired with the lens cap on immediately before the
+  # image and lives in its own folder. One dark frame per collection: it
+  # records that session's sensor offset.
   # ------------------------------------------------------------------------
-  image_dir:  data/100104_Allied_3_7_2025_2015_06_04_18_33_04
-  dark_dir:   data/100101_Allied_3_7_2025_dark_2015_06_04_18_03_15
-
-  # ENVI image cubes are given as a pair: the image file and its header. Both
-  # entries of a pair must name the same cube (the notebooks assert this).
-  #
-  # LEAVE A PAIR BLANK (the common case) to let notebook 01 pick the
-  # alphabetically first .hdr found in the directory above. It prints every
-  # candidate it found with the chosen one marked, so you can see what it took.
-  # Set them explicitly whenever a directory holds more than one cube -- which
-  # one you get is otherwise decided by sort order, not by you.
+  raw_image_hdr:   data/100104_Allied_3_7_2025_2015_06_04_18_33_04/raw_0_or.hdr
   raw_image:
-  raw_image_hdr:
+  dark_image_hdr:  data/100101_Allied_3_7_2025_dark_2015_06_04_18_03_15/raw_0_or.hdr
   dark_image:
-  dark_image_hdr:
 
-  # PNG preview that notebook 01 draws the crop box on. Figure only -- it never
-  # reaches the reflectance conversion. Blank => the alphabetically first .png
-  # in image_dir.
-  preview_png:
-
-  # NOTE: the crop bounds and the white-reference rows are NOT configured here.
-  # They are found by eye -- edit the numbers, re-run the cell, look at where the
-  # lines fell, repeat -- so they live in the notebook 01 cells that draw them
-  # (`crop_rows` / `crop_cols` in Part 2, `white_ref_rows` in Part 4), marked
-  # `TUNE THESE`. Round-tripping to this file between every attempt was the
-  # thing that made that loop tedious.
+  # The PNG quicklook the Headwall software writes with the image. Notebook 01
+  # draws the crop box on it -- figure only, it never reaches the conversion.
+  preview_png:     data/100104_Allied_3_7_2025_2015_06_04_18_33_04/raw_0_or.png
 
   # ------------------------------------------------------------------------
   # NOTEBOOK 02 -- draw and save labeled ROIs on a reflectance image.
   #
-  # roi_image is a reflectance product: notebook 01 writes <name>_ref.img and
-  # <name>_ref.hdr next to the raw cube it converted.
-  # roi_pickle is the ROI file notebook 02's evaluation section re-opens (the
-  # viewer itself prompts for a save location when you save ROIs).
+  # LEAVE BOTH BLANK (the common case) to label notebook 01's output for
+  # raw_image above -- <raw_image>_ref.img + <raw_image>_ref.hdr. Set them to
+  # label a reflectance image that did not come from raw_image; notebook 02
+  # warns if a set value disagrees with that default.
   # ------------------------------------------------------------------------
-  roi_image:      data/morven_9-2025/raw_55691_or_ref.img
-  roi_image_hdr:  data/morven_9-2025/raw_55691_or_ref.hdr
-  roi_pickle:     data/pkl/ROIs_4-25_Ilex_vom.pkl
+  roi_image:
+  roi_image_hdr:
+
+  # The ROI file notebook 02's evaluation section re-opens. (The viewer itself
+  # prompts for a save location when you save ROIs.)
+  roi_pickle:      data/pkl/ROIs_4-25_Ilex_vom.pkl
 
   # ------------------------------------------------------------------------
-  # NOTEBOOK 03 -- ROI spectra, PCA/LDA and Mahalanobis separability.
+  # NOTEBOOK 03 (optional) -- ROI spectra, PCA/LDA and Mahalanobis separability.
   #
-  # Deliberately separate keys from notebook 02's: in the research repo these
-  # notebooks pointed at two different collections, and separating them keeps
-  # that behavior rather than silently re-pointing notebook 03. To analyze the
-  # ROIs you have just drawn, set these to the same values as roi_image /
-  # roi_image_hdr / roi_pickle above.
+  # Separate keys from notebook 02's on purpose: in the research repo these two
+  # notebooks pointed at different collections, and separating them keeps that
+  # rather than silently re-pointing notebook 03. To analyze the ROIs you just
+  # drew, set these to the image and pickle notebook 02 used.
   # ------------------------------------------------------------------------
   analysis_image:      data/4-10-2025/100124_HarrisMicro_20250410_2015_06_04_17_52_31/raw_0_ref
   analysis_image_hdr:  data/4-10-2025/100124_HarrisMicro_20250410_2015_06_04_17_52_31/raw_0_ref.hdr
   analysis_roi_pickle: data/pkl/ROIs_4-10_Chas_lat.pkl
 
 display:
-  # Percentile stretch applied when rendering an RGB image from a cube.
+  # Percentile stretch for rendering an RGB image from a cube, and the stretch
+  # used by notebook 02's interactive ROI viewer.
   stretch: [2, 98]
-  # Stretch used by the interactive ROI-drawing viewer in notebook 02.
   viewer_stretch: [0, 99.5]
   # Wavelength targets (nm) for the red, green and blue display bands. The band
   # nearest each target is used.
   rgb_band_targets: [650, 550, 460]
 
 analysis:
-  # Notebook 03. The subset of ROI classes used for the second (vegetation-only)
+  # Notebook 03 (optional). ROI classes used for the second (vegetation-only)
   # LDA scatterplot. These names must appear in the ROI pickle.
   lda_subset: ['Soli_sem', 'Soil', 'Background']
 
 # ==========================================================================
 # Second-collection example -- 8-21-2025 Baccharis.
 #
-# research_UPWINS_Microscene carried a second copy of notebook 1 whose only
-# differences were the tuning literals for this collection. That duplicate is
-# not carried over (see AUDIT_HANDOFF.md, A5/D8); its values are preserved here
-# verbatim so the collection stays reproducible. All five are kept together here
-# even though only the first two are config keys -- splitting the record across
-# two files would make it easy to use half of it.
+# research_UPWINS_Microscene carried a second copy of notebook 1 that differed
+# only in these tuning values (see AUDIT_HANDOFF.md, A5/D8). The duplicate is
+# not carried over; the values are kept here so the collection stays
+# reproducible. They are recorded as the directories the original notebook
+# named -- point raw_image_hdr, dark_image_hdr and preview_png at the files
+# inside them, and put the last three in notebook 01's `TUNE THESE` cells.
 #
-# To process this collection: put the first two in the live keys above, and the
-# last three in notebook 01's `TUNE THESE` cells (Parts 2 and 4).
-#
-#   image_dir:       data/8-21-2025/100157_Allied_20250821_Baccharis_2015_06_04_17_51_49
-#   dark_dir:        data/8-21-2025/100156_Allied_20250821_dark_2015_06_04_17_48_03
-#   crop_rows:       [1, 1100]        # notebook 01, Part 2
-#   crop_cols:       [145, 437]       # notebook 01, Part 2
-#   white_ref_rows:  [0, 300]         # notebook 01, Part 4
+#   image collection:  data/8-21-2025/100157_Allied_20250821_Baccharis_2015_06_04_17_51_49
+#   dark collection:   data/8-21-2025/100156_Allied_20250821_dark_2015_06_04_17_48_03
+#   crop_rows:         [1, 1100]      # notebook 01, Part 2
+#   crop_cols:         [145, 437]     # notebook 01, Part 2
+#   white_ref_rows:    [0, 300]       # notebook 01, Part 4
 # ==========================================================================
