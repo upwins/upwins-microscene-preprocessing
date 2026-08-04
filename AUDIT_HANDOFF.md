@@ -406,7 +406,7 @@ limits: **no microscene imagery, no dark frames, no ROI pickles, and no display.
   nothing was committed to it, and nothing was committed to either companion.
 - `src/hsiViewer/` is a **vendored copy**. Fix bugs in
   `upwins-hsi-preprocessing/src/hsiViewer/` and re-sync; do not patch it here.
-  Last re-synced from that repo's `main` at `2356cd6`, which brought three
+  Last re-synced at `0692be3` (see 8.11); before that from `main` at `2356cd6`, which brought three
   `loadROIs` fixes: the Load ROIs dialog is now an Open dialog rather than a
   Save one; saved ROI colors (written as `'#rrggbb'` strings) are parsed as
   such instead of being indexed as `(r, g, b)` triples, which had made loading
@@ -625,3 +625,33 @@ onto the image. It writes nothing -- the `.pkl` from Part 2 is the deliverable a
 what `upwins-veg-classifier` consumes -- so it is a check, not a step, and now
 says so in its heading and in the notebook's intro. The runbook's Part 2 table
 marks the same row optional. Same treatment as notebook 03 (8.3), one level down.
+
+### 8.11 `hsi_viewer_array` re-synced with the `super().__init__()` fix
+
+`hsi_viewer_array.viewer` -- the module notebook 01's two viewer cells call -- is a
+`QMainWindow` subclass whose `__init__` never called `super().__init__()`. The Qt
+base class was never constructed, so every inherited method raised *"super-class
+`__init__()` of type viewer was never called"*. It went unnoticed because the
+window you see is `pg.image()`'s, created in `show_RGB`, and no inherited method
+was ever reached.
+
+`hsi_viewer_ROI` (notebook 02's viewer), `hsi_viewer_layers` and `hsi_viewer_2`
+all open with a `pg.plot()` / `close()` / `super().__init__()` preamble;
+`hsi_viewer_array` and `hsi_viewer.py` did not. Fixed **in
+`upwins-hsi-preprocessing` at `0692be3`** and re-synced here per decision 6c.1 --
+not patched locally. All five modules are byte-identical to the source of truth
+again; `__init__.py` remains the sole intended deviation. The order in that
+preamble is load-bearing: constructing a `QWidget` before a `QApplication` exists
+is a fatal Qt abort, and `pg.plot()` is what creates the application.
+
+`hsi_viewer.py` still has the identical defect, deliberately: it is one of the
+three unused modules in the companion's still-open **C4**, and pruning them would
+make the fix moot. That decision stays where C3/C4 put it -- in the companion.
+
+**Verified headless** (PyQt5 5.15.11, pyqtgraph 0.13.7, offscreen platform),
+before and after: before, `isVisible()` raised the super-class error; after, the
+base class is live. In both cases construction reached the blocking event loop and
+dropping the object -- which the notebooks do, keeping no reference -- survived
+garbage collection. So this was a latent defect, not the cause of the kernel
+crashes seen during this session; those were a display/container problem and went
+away when the container was restarted.
