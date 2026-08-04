@@ -21,7 +21,7 @@ the gotchas.
 
 ## 0. Before you hit record
 
-- [ ] `pip install -r requirements.txt && pip install -e .` in a clean env (or open the devcontainer). PyQt5 + pyqtgraph must work — you need a desktop/display session for the viewer.
+- [ ] `pip install -r requirements.txt && pip install -e .` in a clean env (or open the devcontainer). PyQt5 + pyqtgraph must work — you need a desktop/display session for the viewer. If the viewer redraws sluggishly through the container's display server, `docs/windows_native_setup.md` sets the same environment up natively on Windows; the notebooks and `config.yaml` are unchanged either way.
 - [ ] Set `config.yaml` for your **real** collection (see *config.yaml in brief* below): `raw_image_hdr`, `dark_image_hdr`, `preview_png`.
 - [ ] Confirm the data is reachable: a raw microscene cube with the white panel in frame, its `.png` quicklook, and the matching dark frame.
 - [ ] Have a **known-good crop and white-reference rows** ready (notebook 01, the `TUNE THESE` cells in sections 2 and 4). Finding them on camera is slow; find them beforehand and narrate why they are right — then, on camera, deliberately nudge one number and re-run to show the edit-and-look loop, which is the point of their being in the notebook.

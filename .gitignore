@@ -16,6 +16,11 @@ temp/
 build/
 dist/
 
+# Local virtual environments -- the devcontainer has its own Python, and a
+# Windows-native venv (docs/windows_native_setup.md) lives here in the repo.
+.venv/
+venv/
+
 # NOTE: .devcontainer/ is deliberately NOT ignored. The research repo this was
 # cut from ignored it, which is why it had no container; the devcontainer is the
 # primary install path here, exactly as in the two companion repos.
