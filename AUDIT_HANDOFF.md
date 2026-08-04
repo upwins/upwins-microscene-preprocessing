@@ -53,7 +53,7 @@ convention: **Blocking** = the repo could not be handed over as-is ·
 | C8 | `.gitignore` ignores `.devcontainer/` | Hygiene | ✅ **Resolved** | 0 |
 | C9 | Typos throughout the client-facing prose | Hygiene | ✅ **Resolved** | 6 |
 | C10 | Mixed kernel metadata | Hygiene | ✅ **Resolved** — though **it was not a defect in the kept files**; see the detail table | 7 |
-| C11 | Notebook 1's headings jump Part 3 → Part 6 | Hygiene | ✅ **Resolved** — Part 0 through Part 5, consecutive (Part 4 was split in two by section 8.1) | 6, 8 |
+| C11 | Notebook 1's headings jump Part 3 → Part 6 | Hygiene | ✅ **Resolved** — consecutive throughout; renumbered `1.`–`5.` by the style pass (8.12) | 6, 8 |
 
 **Tally** (28 findings): ✅ Resolved 24 · 🟡 Partial 3 (B4 and B5 by explicit
 decision, C3 deferred to the companion) · ⛔ Deferred 1 (**C7** — the
@@ -222,7 +222,7 @@ than left to be noticed.
 | C8 | `.gitignore` | ✅ **Resolved.** |
 | C9 | Typos in client-facing prose | ✅ **Resolved** for everything that survived the rewrite; see section 4 for the full list. |
 | C10 | Mixed kernel metadata | ✅ **Resolved, but it was not a defect in the kept files.** The plan cites 3.12.9 / 3.11.4 / 3.11.9; all three *kept* notebooks already carried an identical kernelspec at Python 3.12.9. The mixed versions were in files this repo does not carry (`in_development_code/`, the `from_*/` folders). Phase 7 set the kernelspec explicitly anyway, so it stays consistent. |
-| C11 | nb 1 headings jump Part 3 -> Part 6 | ✅ **Resolved.** The headings run Part 0 through Part 4. |
+| C11 | nb 1 headings jump Part 3 -> Part 6 | ✅ **Resolved.** The headings are consecutive; they read `## 1.` through `## 5.` after 8.12, having been `Part 0`–`Part 5` before it. |
 
 ---
 
@@ -271,7 +271,7 @@ The plan's list, and what it looks like in the shipped repo.
 - **The full-width white-panel span (B5).** That the panel physically spans the
   full width of the crop is a property of the imagery, not of the bounds, so
   there is nothing to check it against. It is documented instead -- in
-  `check_geometry`'s docstring, in notebook 01's Part 2 narration and `TUNE THESE`
+  `check_geometry`'s docstring, in notebook 01's section 2 narration and `TUNE THESE`
   comment, and in `docs/data.md` -- and the crop-preview figure exists so it can
   be checked by eye. This is the reason the bounds were returned to the notebook
   in 8.1: the check is the human's, so the numbers belong next to the figure.
@@ -434,8 +434,8 @@ decided afterwards.
 
 **What changed.** `crop.crop_rows`, `crop.crop_cols` and
 `white_reference.white_ref_rows` are gone from `config.yaml`. They are now
-literals at the top of the notebook 01 cells that draw them — Part 2 for the
-crop box on the quicklook, Part 4 for the white-reference lines on the cropped
+literals at the top of the notebook 01 cells that draw them — section 2 for the
+crop box on the quicklook, section 4 for the white-reference lines on the cropped
 RGB — each under a `TUNE THESE` banner. Values are unchanged: `[1, 1999]`,
 `[95, 600]`, `[0, 530]`.
 
@@ -461,10 +461,10 @@ cal-panel ROIs — in the notebook, at the viewer.
 **Also changed by this:**
 
 - Notebook 01's old Part 3 cell is **split in two**. Loading the two cubes and
-  plotting their raw means (now Part 3) is separated from cropping and marking
-  the white reference (now Part 4), so the tuning loop re-crops the array
-  already in memory instead of re-reading both cubes on every attempt. The old
-  Part 4 (save) becomes Part 5. No computation changed and no value moved
+  plotting their raw means (now section 3) is separated from cropping and marking
+  the white reference (now section 4), so the tuning loop re-crops the array
+  already in memory instead of re-reading both cubes on every attempt. The save
+  step becomes section 5. No computation changed and no value moved
   between cells; `image_dark_mean` is still bound in the loading cell and used by
   the conversion.
 - `reflectance.check_geometry`'s messages name the variable and the notebook
@@ -655,3 +655,66 @@ dropping the object -- which the notebooks do, keeping no reference -- survived
 garbage collection. So this was a latent defect, not the cause of the kernel
 crashes seen during this session; those were a display/container problem and went
 away when the container was restarted.
+
+### 8.12 Comment and markdown pass; companion markdown style adopted
+
+A full pass over every comment and markdown cell in the three notebooks. **No
+executable code changed** — every code cell is AST-identical to its previous
+version, verified cell by cell with `ast.dump`.
+
+**Markdown now follows the companions' style**, since these cells double as the
+narration script for the tutorial video:
+
+- Paragraphs are **single unwrapped lines**, as in `upwins-hsi-preprocessing`
+  and `upwins-veg-classifier`, rather than hard-wrapped at 80 columns.
+- Headings are `## N. Title Case`, matching that repo's notebook 01. Notebook
+  01's `Part 0`–`Part 5` become `1.`–`5.` (the imports heading becomes a bold
+  lead-in, as the companion has it); notebooks 02 and 03 lose their `Part N:`
+  prefixes the same way. **Every cross-reference followed** — `config.yaml`,
+  `check_geometry`'s four error messages, `docs/data.md`, the runbook and this
+  document now say "notebook 01, section 2" where they said "Part 2". The
+  runbook's own "Part 1/2/3" headings are unchanged: those mean the three
+  *videos*, not notebook sections.
+- Each code cell keeps a markdown cell above it opening with a bolded lead-in
+  (`**Interactive.**`, `**Load the cube into memory**`, …), which is the
+  companion's pattern and reads as a spoken cue.
+- Warnings that were plain paragraphs are now `> ⚠️` callouts, again as the
+  companion does it.
+
+**Comments were cut back to what the code does not already say:**
+
+- The ~10-line `config.yaml`-loading comment, repeated verbatim in all three
+  notebooks, is 5 lines and identical in all three — it is boilerplate and now
+  reads as boilerplate.
+- Comments that restated the markdown cell directly above them are gone
+  (`# One panel per class, showing where that ROI is`, `# Examine the
+  dataframe`, `# Plot an RGB image of the hyperspectral image`, and others).
+- **Audit archaeology is gone from the notebooks.** Comments explaining what the
+  research repo did wrong and how it was fixed — the `NameError` in notebook
+  02's title, `Path().stem` versus `envi_basename`, the mean line inside versus
+  outside notebook 03's loop, the bit-identical vectorization — were narrating
+  this document to a client who has no reason to care. They are all still
+  recorded here, which is where they belong. What stays in the notebooks is the
+  live hazards: the `mu` rebinding note (section 4), the near-zero denominator,
+  the `im.List` memory note.
+- The four scatterplot cells in notebook 03 repeated `# get the ROI name` /
+  `# get the indices for the spectra for this class` / `# scatterplot the class
+  spectra at this band` on every loop. Each block now carries one header comment.
+- **Commented-out code removed:** notebook 01's two `#im_wr[...] = 10000` debug
+  lines. Nothing else in the three notebooks was commented-out code.
+
+**Two pre-existing figure-labeling defects were found and deliberately left
+alone**, because fixing either changes what a cell draws and that is an owner's
+call, not a comment cleanup:
+
+1. **Notebook 03's two all-class-means plots** (the cells under sections 3 and
+   the normalized variant) title themselves `f'ROI Spectra for {name}'`, where
+   `name` is whatever the preceding loop left bound — so a plot of *every* class
+   mean is captioned with the *last* class's name.
+2. **The whitened and LDA scatterplots** label their axes
+   `f'Reflectance at {wl[i1]:.1f} nm'` with `i1, i2 = 0, 1`. Those axes are
+   component indices, not wavelengths, so the labels name two arbitrary band
+   centers that have nothing to do with what is plotted.
+
+Both are inherited from the research notebook and both are visible in the video.
+Each is a one-line fix; say the word.

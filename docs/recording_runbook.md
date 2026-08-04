@@ -24,7 +24,7 @@ the gotchas.
 - [ ] `pip install -r requirements.txt && pip install -e .` in a clean env (or open the devcontainer). PyQt5 + pyqtgraph must work — you need a desktop/display session for the viewer.
 - [ ] Set `config.yaml` for your **real** collection (see *config.yaml in brief* below): `raw_image_hdr`, `dark_image_hdr`, `preview_png`.
 - [ ] Confirm the data is reachable: a raw microscene cube with the white panel in frame, its `.png` quicklook, and the matching dark frame.
-- [ ] Have a **known-good crop and white-reference rows** ready (notebook 01, the `TUNE THESE` cells in Parts 2 and 4). Finding them on camera is slow; find them beforehand and narrate why they are right — then, on camera, deliberately nudge one number and re-run to show the edit-and-look loop, which is the point of their being in the notebook.
+- [ ] Have a **known-good crop and white-reference rows** ready (notebook 01, the `TUNE THESE` cells in sections 2 and 4). Finding them on camera is slow; find them beforehand and narrate why they are right — then, on camera, deliberately nudge one number and re-run to show the edit-and-look loop, which is the point of their being in the notebook.
 - [ ] `jupyter lab` — with the editable install above, imports (`from upwins_microscene import ...` / `from hsiViewer import ...`) resolve whether you launch from the repo root or from `notebooks/`. Restart kernels so cell numbers are clean.
 
 ### config.yaml in brief (worth narrating)
@@ -35,7 +35,7 @@ notebook 01's crop and white-reference bounds (below). On camera, point out:
 - **`raw_image_hdr` / `dark_image_hdr` / `preview_png`.** The three files a run
   starts from: the cube, the dark frame taken with the lens cap on immediately
   before it (one per collection), and the quicklook. You name each one — nothing
-  is guessed from the directory. Notebook 01's Part 1 lists what else is next to
+  is guessed from the directory. Notebook 01's section 1 lists what else is next to
   them, which is the moment to point out that a collection folder often holds
   more than one cube.
 - **`raw_image` / `dark_image` left blank** means "the header's name minus
@@ -44,7 +44,7 @@ notebook 01's crop and white-reference bounds (below). On camera, point out:
   notebook 01 just wrote. Say this at the Part 1 → Part 2 hand-off: there is no
   path to copy between the two notebooks.
 - **`crop_rows` / `crop_cols` and `white_ref_rows` are *not* here.** They are in
-  notebook 01 itself, at the top of the cells that draw them (Parts 2 and 4),
+  notebook 01 itself, at the top of the cells that draw them (sections 2 and 4),
   marked `TUNE THESE`. Worth a sentence on camera: everything else is set once
   per collection, but these you find by eye — edit, re-run, look at where the
   lines fell, repeat — and that loop should not detour through a config file.
@@ -81,9 +81,9 @@ notebook 01's crop and white-reference bounds (below). On camera, point out:
 | Section | Say / show |
 |---|---|
 | Open the reflectance image | The product from Part 1, opened by default — the `roi_image` keys stay blank. Show that nothing had to be copied over. |
-| **Draw labeled ROIs** *(interactive)* | The heart of this video. Draw regions on each species, **naming them with the library convention** (e.g. `Soli_sem`), plus soil and background. The Save dialog opens pre-filled with `roi_pickle` — accept it and Part 3 re-opens the same file. |
+| **Draw labeled ROIs** *(interactive)* | The heart of this video. Draw regions on each species, **naming them with the library convention** (e.g. `Soli_sem`), plus soil and background. The Save dialog opens pre-filled with `roi_pickle` — accept it and section 3 re-opens the same file. |
 | Class-probabilities image | Select by clicking the `Name` cell above the ROI names — not the full rows — then `ROI ClassProbs`. |
-| Re-open and check *(optional)* | Part 3 of the notebook, a check rather than a step — it writes nothing. Show the per-class masks and the color overlay. A mask that has crept onto background is the most common labeling mistake, and it is much cheaper to catch here. |
+| Re-open and check *(optional)* | Section 3 of the notebook, a check rather than a step — it writes nothing. Show the per-class masks and the color overlay. A mask that has crept onto background is the most common labeling mistake, and it is much cheaper to catch here. |
 
 **Expected result:** a labeled ROI `.pkl` — the input to Part 3 and to Video 2.
 

@@ -9,7 +9,7 @@
 # One set of numbers is deliberately NOT here: notebook 01's crop bounds and
 # white-reference rows. You find those by eye -- edit a number, re-run the cell,
 # look at where the line fell -- so they live in the notebook 01 cells that draw
-# them, marked `TUNE THESE` (Parts 2 and 4).
+# them, marked `TUNE THESE` (sections 2 and 4).
 # ==========================================================================
 
 paths:
@@ -47,7 +47,7 @@ paths:
   roi_image_hdr:
 
   # Where notebook 02 saves ROIs and reads them back: the viewer's Save/Load
-  # dialogs open here with this name pre-filled, and Part 3 re-opens it. The
+  # dialogs open here with this name pre-filled, and section 3 re-opens it. The
   # parent directory is created if it does not exist.
   roi_pickle:      data/my_collection/ROIs.pkl
 
@@ -92,7 +92,7 @@ analysis:
 #
 #   image collection:  data/8-21-2025/100157_Allied_20250821_Baccharis_2015_06_04_17_51_49
 #   dark collection:   data/8-21-2025/100156_Allied_20250821_dark_2015_06_04_17_48_03
-#   crop_rows:         [1, 1100]      # notebook 01, Part 2
-#   crop_cols:         [145, 437]     # notebook 01, Part 2
-#   white_ref_rows:    [0, 300]       # notebook 01, Part 4
+#   crop_rows:         [1, 1100]      # notebook 01, section 2
+#   crop_cols:         [145, 437]     # notebook 01, section 2
+#   white_ref_rows:    [0, 300]       # notebook 01, section 4
 # ==========================================================================

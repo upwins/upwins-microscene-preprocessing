@@ -35,7 +35,7 @@ def check_geometry(raw_shape, crop_rows, crop_cols, white_ref_rows):
 
     A bad crop otherwise yields a silently wrong calibration: the white
     reference is read from whatever rows happen to land at those indices. Every
-    message names the variable at fault and the notebook 01 cell that sets it
+    message names the variable at fault and the notebook 01 section that sets it
     (the bounds are tuned by eye there, not configured in `config.yaml`).
 
     `raw_shape` is the shape of the **uncropped** cube. `crop_rows`/`crop_cols`
@@ -50,21 +50,21 @@ def check_geometry(raw_shape, crop_rows, crop_cols, white_ref_rows):
 
     if not 0 <= crop_rows[0] < crop_rows[1] <= n_rows:
         raise ValueError(
-            f"crop_rows = {list(crop_rows)} (notebook 01, Part 2) does not fit the image, "
+            f"crop_rows = {list(crop_rows)} (notebook 01, section 2) does not fit the image, "
             f"which has {n_rows} rows. Needs 0 <= first < second <= {n_rows}.")
     if not 0 <= crop_cols[0] < crop_cols[1] <= n_cols:
         raise ValueError(
-            f"crop_cols = {list(crop_cols)} (notebook 01, Part 2) does not fit the image, "
+            f"crop_cols = {list(crop_cols)} (notebook 01, section 2) does not fit the image, "
             f"which has {n_cols} columns. Needs 0 <= first < second <= {n_cols}.")
 
     n_cropped_rows = crop_rows[1] - crop_rows[0]
     if white_ref_rows[0] >= white_ref_rows[1]:
         raise ValueError(
-            f"white_ref_rows = {list(white_ref_rows)} (notebook 01, Part 4) is "
+            f"white_ref_rows = {list(white_ref_rows)} (notebook 01, section 4) is "
             f"empty or reversed: the first row must be less than the second.")
     if not 0 <= white_ref_rows[0] < white_ref_rows[1] <= n_cropped_rows:
         raise ValueError(
-            f"white_ref_rows = {list(white_ref_rows)} (notebook 01, Part 4) lies "
+            f"white_ref_rows = {list(white_ref_rows)} (notebook 01, section 4) lies "
             f"outside the cropped image, which has {n_cropped_rows} rows "
             f"(crop_rows = {list(crop_rows)}). white_ref_rows indexes the CROPPED "
             f"image, not the raw one.")
