@@ -703,18 +703,59 @@ narration script for the tutorial video:
 - **Commented-out code removed:** notebook 01's two `#im_wr[...] = 10000` debug
   lines. Nothing else in the three notebooks was commented-out code.
 
-**Two pre-existing figure-labeling defects were found and deliberately left
-alone**, because fixing either changes what a cell draws and that is an owner's
-call, not a comment cleanup:
+**Two pre-existing figure-labeling defects were found during this pass** and
+flagged rather than fixed, since each changes what a cell draws. **The owner
+then approved both fixes — see 8.13.**
 
-1. **Notebook 03's two all-class-means plots** (the cells under sections 3 and
-   the normalized variant) title themselves `f'ROI Spectra for {name}'`, where
-   `name` is whatever the preceding loop left bound — so a plot of *every* class
-   mean is captioned with the *last* class's name.
-2. **The whitened and LDA scatterplots** label their axes
-   `f'Reflectance at {wl[i1]:.1f} nm'` with `i1, i2 = 0, 1`. Those axes are
-   component indices, not wavelengths, so the labels name two arbitrary band
-   centers that have nothing to do with what is plotted.
+### 8.13 Two inherited figure labels corrected
 
-Both are inherited from the research notebook and both are visible in the video.
-Each is a one-line fix; say the word.
+Both were found by the 8.12 pass, both are inherited from the research notebook,
+and both were **wrong on the figure itself** — which matters more than usual
+here, because these figures are what the tutorial video shows. Approved by the
+owner and fixed. These are output changes: the numbers plotted are untouched,
+only the words around them.
+
+**1. The all-class-means plots were captioned with one class's name.** Notebook
+03's two "every class mean on one axis" cells ended with
+
+```python
+plt.title(f'ROI Spectra for {name}')            # and the Normalized to Mean=1 variant
+```
+
+where `name` was simply whatever the `for name in roi_names:` loop just above
+had left bound — the last class in the list. A plot of *all* the class means was
+therefore titled as though it showed one species. Now `'ROI Class Mean Spectra'`
+and `'ROI Class Mean Spectra, Normalized to Mean=1'`.
+
+Note the same `f'ROI Spectra for {name}'` title **is correct** in the two cells
+above these, where it sits *inside* the per-class loop, and it is left alone
+there.
+
+**2. The whitened and LDA scatterplots labelled component axes as wavelengths.**
+All three cells set `i1, i2 = 0, 1` — the first two *components* of the
+transform — and then labelled the axes
+
+```python
+plt.xlabel(f'Reflectance at {wl[i1]:.1f} nm')   # wl[0], wl[1]: two arbitrary band centers
+```
+
+so a PCA-whitened or LDA-transformed axis was captioned with the wavelengths of
+the cube's first two bands, which have nothing to do with what is plotted. Now
+`f'Whitened Component {i1+1}'` in the PCA cell and `f'LDA Component {i1+1}'` in
+the two LDA cells.
+
+The identical-looking labels in the **raw two-band scatterplot** are correct and
+untouched: there `i1`/`i2` come from `np.argmin(np.abs(wl-550))` and
+`np.argmin(np.abs(wl-680))`, so they really are band indices and the axes really
+are reflectance at those wavelengths.
+
+**Also in this commit:** the inherited f-string with no placeholders in the
+two-band scatterplot title (`f'ROI Class Mean Spectra\n Vertical Lines…'`) loses
+its `f`. Section 4 recorded it as harmless and left as-is; removing it changes no
+output and clears the last `pyflakes` warning that was not the deliberate
+side-effect import.
+
+**Verified:** exactly six code cells differ from the previous commit at AST level
+— the two titles, the three axis-label pairs and the f-string — and every
+`plt.title` / `plt.xlabel` / `plt.ylabel` in the notebook was re-read to confirm
+the per-class loops kept the labels that were right for them.
