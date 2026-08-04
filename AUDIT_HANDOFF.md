@@ -406,7 +406,7 @@ limits: **no microscene imagery, no dark frames, no ROI pickles, and no display.
   nothing was committed to it, and nothing was committed to either companion.
 - `src/hsiViewer/` is a **vendored copy**. Fix bugs in
   `upwins-hsi-preprocessing/src/hsiViewer/` and re-sync; do not patch it here.
-  Last re-synced at `0692be3` (see 8.11); before that from `main` at `2356cd6`, which brought three
+  Last re-synced at `ecef3d6` (8.14), before that `0692be3` (8.11) and `2356cd6`, which brought three
   `loadROIs` fixes: the Load ROIs dialog is now an Open dialog rather than a
   Save one; saved ROI colors (written as `'#rrggbb'` strings) are parsed as
   such instead of being indexed as `(r, g, b)` triples, which had made loading
@@ -759,3 +759,39 @@ side-effect import.
 — the two titles, the three axis-label pairs and the f-string — and every
 `plt.title` / `plt.xlabel` / `plt.ylabel` in the notebook was re-read to confirm
 the per-class loops kept the labels that were right for them.
+
+### 8.14 The viewers no longer leave the kernel busy
+
+**The symptom:** open notebook 02, run the first cell, and it never finishes —
+until you restart the kernel, after which the same cell runs instantly. Reported
+against this repo's notebook 02 and, earlier, against the companion's notebooks
+01 and 03. It looked like a stale kernel pin in the notebook metadata; it is not.
+Notebook 02 carries no outputs, no execution counts, no per-cell metadata, and a
+generic `python3` kernelspec.
+
+**The cause:** every viewer ends `__init__` with `pg.exec()`, which runs the Qt
+event loop **inside the kernel** and returns only when the *last* Qt window
+closes. Clicking a pixel opens `self.specPlot = pg.plot()` as a separate
+top-level window. Close the viewer with a spectrum plot still open and the loop
+keeps running: the cell never finishes and the kernel stays busy. Jupyter keeps
+kernels alive across tab closes, so reopening the notebook reconnects to that
+same busy kernel and the next cell you run queues behind it — the "stall". The
+restart clears it, which is also why removing the metadata pins appeared to fix
+it in the companions: the restart did.
+
+**The fix**, made in `upwins-hsi-preprocessing` at `ecef3d6` and re-synced here,
+never patched locally (decision 6c.1): `hsi_viewer_ROI` and `hsi_viewer_layers`
+close `self.specPlot` in a `closeEvent`; `hsi_viewer_array` never shows its
+`QMainWindow` (`self.imv` is the window you close) so it wraps `imv.closeEvent`
+instead. All five vendored modules are byte-identical to the source of truth
+again, `__init__.py` still the sole intended deviation.
+
+**Verified headless** for all three viewers, before and after: with a spectrum
+plot open, closing only the main window returned control after the change and
+hung before it. The underlying rule was confirmed separately — two pyqtgraph
+windows open, close one and `pg.exec()` keeps running; close both and it returns.
+
+**Also narrated**, since one stray window is still enough to hold the kernel (a
+plot you opened from somewhere else, say): notebook 01's two viewer cells and
+notebook 02's now carry a `⚠️` callout saying to close every window the viewer
+opened, and why the cell stays busy until you do.
