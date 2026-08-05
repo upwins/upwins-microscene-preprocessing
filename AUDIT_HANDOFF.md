@@ -169,7 +169,9 @@ src/hsiViewer/                synced from upwins-hsi-preprocessing, incl. the
 docs/
   data.md                     what you supply, what the notebooks produce, the mount
   recording_runbook.md        tutorial guide, cross-referenced as Video 3
+                              (REMOVED BEFORE DELIVERY -- see 8.15)
 AUDIT_HANDOFF.md              this document
+                              (REMOVED BEFORE DELIVERY -- see 8.15)
 data/                         gitignored in full; nothing ships
 ```
 
@@ -200,7 +202,7 @@ than left to be noticed.
 | A3 | nb 3's WIP metrics section does not run | ✅ **Resolved** by deletion (decision 4). See section 4 for what those cells were reaching for. |
 | A4 | nb 2 `NameError` on a clean run | ✅ **Resolved.** The RGB figure titles from `fname_img`. |
 | A5 | Two copies of notebook 1 | ✅ **Resolved.** The duplicate is not carried over; its five tuning values are preserved verbatim in a `config.yaml` comment (D8), which now says which two are config keys and which three go into notebook 01's `TUNE THESE` cells (8.1). |
-| A6 | No client-facing documentation | ✅ **Resolved.** README, `docs/data.md`, `docs/recording_runbook.md`, and narration above every code cell. |
+| A6 | No client-facing documentation | ✅ **Resolved.** README, `docs/data.md`, `docs/recording_runbook.md`, and narration above every code cell. The runbook is removed before delivery (8.15); the rest stand. |
 | A7 | No devcontainer, `.gitignore` blocks one | ✅ **Resolved.** `.devcontainer/` ships and `.gitignore` says in a comment why it is not ignored. |
 | B1 | `find_files()` writes to globals | ✅ **Resolved** in `file_search.py`; a second instance no longer extends the first's lists, and `find_files()` is idempotent. |
 | B2 | Hardcoded list indices into the file search | ✅ **Resolved** by `file_search.select` (D2), and then more simply by 8.4: `config.yaml` names each file outright, `select` is gone, and the directory listing is orientation that chooses nothing. |
@@ -241,7 +243,7 @@ partial, deferred or open.
 | D5 | Crop / white-reference geometry asserts | `reflectance.check_geometry` **raises** (does not warn) and names the offending variable and the notebook 01 cell that sets it (it named a `config.yaml` key until 8.1). Checks: crop bounds inside the raw cube, `white_ref_rows` inside the cropped row range, and `white_ref_rows[0] < white_ref_rows[1]`. The full-width span is **not** asserted, per D5 -- see section 4. |
 | D6 | Non-finite output warning | `to_reflectance` counts non-finite output pixels and prints how many and what fraction, saying explicitly that nothing was substituted or clipped. No value changes. |
 | D7 | Pinning `requirements.txt` | Pinned to the companions' versions for every shared package, plus `Pillow==10.4.0` for `mpimg.imread`. **The versions that produced any existing results are unknown** -- the notebooks record only Python 3.12.9 -- and `requirements.txt` says so in its header. |
-| D8 | Deleting the duplicate notebook 1 | Deleted (not imported). All five second-collection values -- `image_dir`, `dark_dir`, `crop_rows`, `crop_cols`, `white_ref_rows` for the 8-21-2025 Baccharis collection -- are preserved verbatim as a labelled commented block at the foot of `config.yaml`. The five are kept together there even though only the first two are config keys after 8.1; the block says where the other three go. They also remain recoverable from `research_UPWINS_Microscene` history at `6032500`. |
+| D8 | Deleting the duplicate notebook 1 | Deleted (not imported). All five second-collection values -- `image_dir`, `dark_dir`, `crop_rows`, `crop_cols`, `white_ref_rows` for the 8-21-2025 Baccharis collection -- are preserved verbatim as a labelled commented block at the foot of `config.yaml`. The five are kept together there even though only the first two are config keys after 8.1; the block says where the other three go. They also remain recoverable from `research_UPWINS_Microscene` history at `6032500`. **Superseded 2026-08-05 (8.15): the config block was deleted at the owner's request, so that history is now the only copy.** |
 
 **Nothing was implemented that changes an output and is not in this table.** Two
 places came close enough to be worth naming:
@@ -598,7 +600,8 @@ the companion's `data/my_collection/...` convention. `docs/data.md`'s suggested
 layout uses the same names and now says what a real Headwall collection folder
 looks like, so that naming is documented rather than merely implied by a
 placeholder. The preserved 8-21-2025 Baccharis block at the foot of `config.yaml`
-keeps its real paths -- it is a record, not an example.
+kept its real paths -- a record, not an example. **Superseded 2026-08-05 (8.15):
+that block was deleted at the owner's request.**
 
 ### 8.9 Kernel metadata: `language_info.version` stripped
 
@@ -800,3 +803,84 @@ viewer — so closing the viewer window is sufficient and the existing "close it
 return control to the notebook" line is the whole story. Since these cells are
 the video script, an explanation of a fixed problem would only raise a doubt that
 has to be talked back down.
+
+---
+
+### 8.15 Docs/comment consistency pass (2026-08-05, branch `claude/client-repo-docs-consistency-fehfiy`)
+
+All three client repos were reviewed together for consistency with each other and
+with their codebases. **This subsection is the current state and supersedes
+anything above where they disagree.** Two owner decisions reframe several
+entries: **the working audit documents are removed before delivery**, and **the
+recording runbooks are removed before delivery**.
+
+**What changed here:**
+
+| Change | Why | Supersedes |
+|---|---|---|
+| Every citation of this file removed from the shipped tree — `config.yaml` (A5/D8), `requirements.txt` (D7), `src/upwins_microscene/reflectance.py` (B4), and the README's Layout entry | This document is removed before delivery; a client cannot resolve the reference. The comments now state their point directly instead of pointing here | The "flagged in the docstring, see B4" framing of B4, D7, D8 |
+| The real-collection example block deleted from the foot of `config.yaml` | Owner request, 2026-08-05 | **D8 and §8.8 — see the correction below** |
+| Every reference to `docs/recording_runbook.md` removed from `README.md` and `docs/windows_native_setup.md` | The runbook is removed before delivery | A6, §8.1's last bullet |
+| README: added the up-front warning that nb01/02 need a display and that nothing ships, and a note that the markdown cells make the notebooks a written walkthrough | Both companions carried the equivalent; this one did not | A6 |
+| `src/hsiViewer/__init__.py`: the note on how `upwins-veg-classifier` differs no longer reads as a changelog ("despite what this note used to say") | — | §8.12 |
+| `requirements.txt`: dropped the trailing `# install with:` line | Neither companion carries it; the README covers it | §8.12 |
+| `docs/recording_runbook.md`: static-export step matched to the companions and its research-repo aside dropped | Moot on delivery, but correct while the file exists | — |
+
+**Corrections to statuses recorded above:**
+
+- **D8 (§3) and §8.8** — both say the duplicate notebook 1's five second-collection
+  values are "preserved verbatim as a labelled commented block at the foot of
+  `config.yaml`". **That block was deleted on 2026-08-05 at the owner's request.**
+  The duplicate notebook is still not carried over, so D8's *decision* stands, but
+  the values no longer live in this repo. They remain recoverable from
+  `research_UPWINS_Microscene` history at `6032500`, which is now the only copy.
+  §8.8's closing sentence ("The preserved 8-21-2025 Baccharis block … keeps its
+  real paths") no longer describes the tree.
+- **A6** — "README, `docs/data.md`, `docs/recording_runbook.md`, and narration
+  above every code cell." The runbook is being removed; the other three stand, and
+  the narration is complete in all three notebooks (verified: every code cell in
+  all nine notebooks across the three repos has a markdown cell directly above it).
+- **§2 shipped-tree listing** — `docs/` will hold `data.md` and
+  `windows_native_setup.md` on delivery. `recording_runbook.md` and this file are
+  removed; `docs/windows_native_setup.md` was added on branch
+  `claude/windows-python-setup-runbook-pzlwma` and merged here.
+- **Inherited C4** — worth a warning for whoever acts on it. This repo imports
+  `hsi_viewer_ROI` and `hsi_viewer_array`; `upwins-hsi-preprocessing` imports
+  `hsi_viewer_ROI` and `hsi_viewer_layers`. The unused sets are therefore
+  *different*, and deleting an unused module in one repo must not be mirrored into
+  the other.
+
+### Deferred — owner decisions still outstanding
+
+Carried forward from §5 and added to on 2026-08-05.
+
+- [ ] **The `LICENSE` copyright line.** This repo says
+      `Copyright (c) 2025 William F Basener`; both companions say
+      `Copyright (c) 2025 upwins`. Explicitly deferred again 2026-08-05 along with
+      the rest of the attribution question. One answer closes it in all three repos.
+- [ ] **Attribution / NSF grant wording** (the companions' P2-9 / D) — same
+      deferral, same single confirmation.
+- [ ] **Whether a microscene tutorial video is recorded.** This is the decision
+      blocking the cross-repo work below; it is the reason that work was deferred
+      on 2026-08-05.
+- [ ] **Cross-repo naming.** This repo names both companions. Neither companion
+      names *this* one — `upwins-veg-classifier` credits only
+      `upwins-hsi-preprocessing` as the source of its ROIs (README, `docs/data.md`,
+      `src/hsiViewer/`), and `upwins-hsi-preprocessing` calls itself "the first
+      half" of the pipeline. Deferred pending the video decision. *Partial
+      exception:* both companions' `docs/windows_native_setup.md` name each other
+      in the one-venv-per-repo note.
+- [ ] **Video numbering, if the videos are recorded.** The runbooks are being
+      removed, and they were the only statement of the series order (this repo
+      "Video 3", `upwins-hsi-preprocessing` "Video 1", `upwins-veg-classifier`
+      "Video 2" — though the veg runbook never claimed a number itself). If the
+      ordering is still wanted it needs a home outside the runbooks.
+- [ ] **Notebook structure — no action needed here.** Recorded so it is not
+      mistaken for an omission: this repo's notebooks are the house style the other
+      two were measured against (an H1 title + intro cell on each, numbered
+      `## N.` sections throughout). Restructuring the companions to match was
+      deferred on 2026-08-05.
+- [ ] **`docs/data.md`'s `TODO (data owner)`** — the imagery download link or DOI.
+      Until it is filled in, a fresh clone has no way to obtain the data.
+- [ ] **Delete this file** before delivery, along with `docs/recording_runbook.md`.
+      Nothing that ships references either.

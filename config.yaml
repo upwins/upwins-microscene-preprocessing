@@ -76,22 +76,3 @@ analysis:
   # Notebook 03 (optional). ROI classes used for the second (vegetation-only)
   # LDA scatterplot. These names must appear in the ROI pickle.
   lda_subset: ['Soli_sem', 'Soil', 'Background']
-
-# ==========================================================================
-# Real-collection example -- 8-21-2025 Baccharis.
-#
-# The placeholders above are generic; a real Headwall collection looks like the
-# paths below (the software names the folder, not you).
-#
-# This collection's settings are recorded here so it stays reproducible without
-# a second copy of notebook 01 to hold them. The first two entries are the
-# directories the Headwall software wrote -- point raw_image_hdr,
-# dark_image_hdr and preview_png at the files inside them. The last three are
-# the by-eye values; put them in notebook 01's `TUNE THESE` cells.
-#
-#   image collection:  data/8-21-2025/100157_Allied_20250821_Baccharis_2015_06_04_17_51_49
-#   dark collection:   data/8-21-2025/100156_Allied_20250821_dark_2015_06_04_17_48_03
-#   crop_rows:         [1, 1100]      # notebook 01, section 2
-#   crop_cols:         [145, 437]     # notebook 01, section 2
-#   white_ref_rows:    [0, 300]       # notebook 01, section 4
-# ==========================================================================
