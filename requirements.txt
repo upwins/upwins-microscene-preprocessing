@@ -6,7 +6,7 @@
 #
 # The environment that produced the original research results is not recorded --
 # the notebooks record only Python 3.12.9 -- so these pins fix versions rather
-# than reproduce known ones. See AUDIT_HANDOFF.md (D7).
+# than reproduce known ones.
 numpy==1.26.4
 scikit-learn==1.5.1
 pandas==2.2.2
@@ -19,5 +19,3 @@ PyYAML==6.0.2
 PyQt5==5.15.11
 PyQt5-sip==12.15.0
 pyqtgraph==0.13.7
-
-# install with:  pip install -r requirements.txt

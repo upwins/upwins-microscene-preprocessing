@@ -25,11 +25,20 @@ jupyter lab                                           # launch from the repo roo
 
 > The devcontainer does the two install steps for you.
 
+> Notebooks 01 and 02 open the interactive **hsiViewer** (PyQt), so they need a
+> desktop/display session. **Nothing ships in this repo** — no imagery, no dark
+> frames, no ROI pickles (see [Data](#data)) — so the notebooks do not run from a
+> bare clone.
+
 | Notebook | What it does |
 |----------|--------------|
 | `notebooks/01_convert_to_reflectance.ipynb` | Dark frame + white-reference panel → reflectance. |
 | `notebooks/02_create_rois.ipynb` | Draw and save labeled ROIs on a reflectance image. |
 | `notebooks/03_roi_analysis.ipynb` | *(optional)* ROI spectra, PCA/LDA scatterplots, Mahalanobis separability. |
+
+Each code cell has a short markdown cell above it explaining what it does, so
+the notebooks double as a written walkthrough. If you're recording or following
+the tutorial videos, `docs/recording_runbook.md` is the high-level guide.
 
 ## Layout
 
@@ -44,7 +53,6 @@ src/hsiViewer/           Interactive PyQt viewer + ROI tools. Import path kept a
 data/                    Not committed -- your imagery, dark frames and ROI pickles go
                          here; see docs/data.md.
 docs/                    Data guide and recording runbook.
-AUDIT_HANDOFF.md         What was cleaned up, what was declined, what was verified.
 ```
 
 ## Data

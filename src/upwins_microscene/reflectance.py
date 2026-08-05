@@ -15,7 +15,7 @@ elementwise, so there is no reduction whose accumulation order could differ, and
 the pre-allocated float64 destination is kept so the result dtype is unchanged.
 
 Three known properties of the formula are deliberately left alone, and are
-flagged rather than fixed (they are recorded in AUDIT_HANDOFF.md, finding B4):
+flagged here rather than fixed:
 
 1. The dark correction is a **scalar per band** while the white reference is
    resolved **per column** -- two different spatial resolutions in one formula.

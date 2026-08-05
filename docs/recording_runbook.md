@@ -143,6 +143,7 @@ the same hand-off Video 1 makes, from the benchtop side.
   ```bash
   git clone --branch v1.0.0-tutorial https://github.com/upwins/upwins-microscene-preprocessing
   ```
-- Export the notebooks you filmed (`jupyter nbconvert --to pdf`) if you want a
-  static companion to the video. The research repo carried stale PDF exports
-  that no longer matched the notebooks; regenerate rather than commit them.
+- Export the notebooks you filmed (`jupyter nbconvert --to html notebooks/*.ipynb`)
+  if you want a static companion to the video. Do not pass `--execute` here — the
+  hsiViewer cells need a live desktop session — and regenerate the exports rather
+  than committing them, so they cannot drift out of step with the notebooks.
