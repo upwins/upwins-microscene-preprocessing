@@ -39,8 +39,8 @@ jupyter lab                                           # launch from the repo roo
 | `notebooks/03_roi_analysis.ipynb` | *(optional)* ROI spectra, PCA/LDA scatterplots, Mahalanobis separability. |
 
 Each code cell has a short markdown cell above it explaining what it does, so
-the notebooks double as a written walkthrough. If you're recording or following
-the tutorial videos, `docs/recording_runbook.md` is the high-level guide.
+the notebooks double as a written walkthrough — read top to bottom, they are
+the documentation for the pipeline.
 
 ## Layout
 
@@ -54,8 +54,8 @@ src/hsiViewer/           Interactive PyQt viewer + ROI tools. Import path kept a
                          so ROI pickles (recorded as hsiViewer.hsi_viewer_ROI) load.
 data/                    Not committed -- your imagery, dark frames and ROI pickles go
                          here; see docs/data.md.
-docs/                    Data guide, recording runbook, and the Windows-native
-                         setup (the fallback to the devcontainer).
+docs/                    Data guide, and the Windows-native setup that is the
+                         fallback to the devcontainer.
 ```
 
 ## Data
@@ -64,8 +64,7 @@ docs/                    Data guide, recording runbook, and the Windows-native
 supply your own, so the notebooks do not run from a bare clone. Paths and
 settings are in `config.yaml`; name your raw cube, its dark frame and its
 quicklook there (the placeholders sit under `data/`, which is gitignored). See
-`docs/data.md` for the expected layout and `docs/recording_runbook.md` for the
-tutorial guide.
+`docs/data.md` for the expected layout.
 
 ### If you use the devcontainer
 
