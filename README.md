@@ -23,7 +23,9 @@ pip install -e .                                      # makes `upwins_microscene
 jupyter lab                                           # launch from the repo root or notebooks/
 ```
 
-> The devcontainer does the two install steps for you.
+> The devcontainer does the two install steps for you. On Windows, if you would
+> rather run natively than in the container — the hsiViewer draws faster without a
+> display server in the way — see [`docs/windows_native_setup.md`](docs/windows_native_setup.md).
 
 > Notebooks 01 and 02 open the interactive **hsiViewer** (PyQt), so they need a
 > desktop/display session. **Nothing ships in this repo** — no imagery, no dark
@@ -52,7 +54,8 @@ src/hsiViewer/           Interactive PyQt viewer + ROI tools. Import path kept a
                          so ROI pickles (recorded as hsiViewer.hsi_viewer_ROI) load.
 data/                    Not committed -- your imagery, dark frames and ROI pickles go
                          here; see docs/data.md.
-docs/                    Data guide and recording runbook.
+docs/                    Data guide, recording runbook, and the Windows-native
+                         setup (the fallback to the devcontainer).
 ```
 
 ## Data
