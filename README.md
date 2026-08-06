@@ -54,7 +54,8 @@ src/hsiViewer/           Interactive PyQt viewer + ROI tools. Import path kept a
                          so ROI pickles (recorded as hsiViewer.hsi_viewer_ROI) load.
 data/                    Not committed -- your imagery, dark frames and ROI pickles go
                          here; see docs/data.md.
-docs/                    Data guide, and the Windows-native setup that is the
+docs/                    Data guide, the ROI naming convention the classifier reads
+                         labels from, and the Windows-native setup that is the
                          fallback to the devcontainer.
 ```
 
