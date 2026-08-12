@@ -860,16 +860,20 @@ Carried forward from §5 and added to on 2026-08-05.
       the rest of the attribution question. One answer closes it in all three repos.
 - [ ] **Attribution / NSF grant wording** (the companions' P2-9 / D) — same
       deferral, same single confirmation.
-- [ ] **Whether a microscene tutorial video is recorded.** This is the decision
-      blocking the cross-repo work below; it is the reason that work was deferred
-      on 2026-08-05.
-- [ ] **Cross-repo naming.** This repo names both companions. Neither companion
-      names *this* one — `upwins-veg-classifier` credits only
-      `upwins-hsi-preprocessing` as the source of its ROIs (README, `docs/data.md`,
-      `src/hsiViewer/`), and `upwins-hsi-preprocessing` calls itself "the first
-      half" of the pipeline. Deferred pending the video decision. *Partial
-      exception:* both companions' `docs/windows_native_setup.md` name each other
-      in the one-venv-per-repo note.
+- [ ] **Whether a microscene tutorial video is recorded.** Still open, but it no
+      longer blocks the cross-repo naming below: the owner settled that
+      separately on 2026-08-12. What still depends on it is the video numbering
+      item further down.
+- [x] **Cross-repo naming.** ✅ **Done (2026-08-12).** The owner decided that
+      this repo is a companion to both others, so the naming is now reciprocal in
+      all three. `upwins-hsi-preprocessing`'s README drops "the first half" for a
+      `Companion repos:` paragraph naming this repo as the benchtop sibling
+      producer, and its `src/hsiViewer/__init__.py` names this repo as the holder
+      of the vendored copy. `upwins-veg-classifier` credits both producers in
+      `README.md`, `docs/data.md`, `src/hsiViewer/__init__.py` and
+      `src/hsiViewer/hsi_viewer_ROI.py`. Nothing changed in this repo — its
+      README, `docs/data.md` and `src/hsiViewer/__init__.py` already named both
+      companions, and that wording is what the other two were matched to.
 - [ ] **Video numbering, if the videos are recorded.** The runbooks are being
       removed, and they were the only statement of the series order (this repo
       "Video 3", `upwins-hsi-preprocessing` "Video 1", `upwins-veg-classifier`
